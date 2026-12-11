@@ -1030,7 +1030,7 @@ footer::before {
 }
 
 /* ========================================================================
-   FIRE ENTRANCE OVERLAY
+   FIRE ENTRANCE OVERLAY — Mobile Friendly
    ======================================================================== */
 .entrance-overlay {
   position: fixed;
@@ -1041,12 +1041,13 @@ footer::before {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  transition: opacity 1s ease, visibility 1s ease;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
 .entrance-overlay.fade-out {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 
 #entranceFireCanvas {
@@ -1061,14 +1062,15 @@ footer::before {
   text-align: center;
   opacity: 1;
   transform: scale(1);
+  padding: 0 1rem;
 }
 
 .entrance-logo-wrap {
-  width: 150px; height: 150px;
-  margin: 0 auto 1.25rem;
-  border-radius: 34px;
+  width: 120px; height: 120px;
+  margin: 0 auto 1rem;
+  border-radius: 28px;
   border: 2px solid var(--border-bright);
-  box-shadow: 0 0 60px var(--crimson-glow), 0 0 100px var(--amber-glow);
+  box-shadow: 0 0 40px var(--crimson-glow), 0 0 80px var(--amber-glow);
   overflow: hidden;
   position: relative;
   opacity: 0;
@@ -1077,7 +1079,7 @@ footer::before {
 .entrance-logo-wrap::before {
   content: '';
   position: absolute; inset: -6px;
-  border-radius: 34px;
+  border-radius: 28px;
   background: linear-gradient(135deg, var(--crimson), var(--amber));
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, -webkit-linear-gradient(#fff 0 0);
@@ -1096,7 +1098,7 @@ footer::before {
 .entrance-flash {
   position: absolute;
   top: 50%; left: 50%;
-  width: 600px; height: 600px;
+  width: 400px; height: 400px;
   transform: translate(-50%, -50%) scale(0);
   background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 40%, transparent 70%);
   opacity: 0;
@@ -1106,14 +1108,14 @@ footer::before {
 
 .entrance-title {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2rem, 9vw, 3.2rem);
   font-weight: 800;
-  letter-spacing: -2px;
+  letter-spacing: -1px;
   margin: 0 0 0.75rem;
   background: linear-gradient(135deg, #fff 0%, var(--text-dim) 35%, var(--crimson) 90%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 25px rgba(220,38,38,0.35));
+  filter: drop-shadow(0 0 20px rgba(220,38,38,0.35));
   opacity: 0;
 }
 
@@ -1121,17 +1123,18 @@ footer::before {
   width: 0; height: 3px;
   background: linear-gradient(90deg, var(--crimson), var(--amber), transparent);
   border-radius: 2px;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 1rem;
   opacity: 0;
 }
 
 .entrance-skip {
-  position: absolute;
-  bottom: 30px;
-  right: 30px;
-  padding: 0.6rem 1.2rem;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.7rem 1.4rem;
   border: 1px solid var(--border-bright);
-  background: rgba(15,15,18,0.85);
+  background: rgba(15,15,18,0.9);
   color: var(--text-dim);
   font-family: var(--font-display);
   font-size: 0.75rem;
@@ -1143,11 +1146,31 @@ footer::before {
   transition: all var(--transition);
   backdrop-filter: blur(10px);
   z-index: 20;
+  width: auto;
 }
 .entrance-skip:hover {
   border-color: var(--crimson);
   color: var(--crimson);
-  box-shadow: 0 0 25px var(--crimson-glow);
+  box-shadow: 0 0 20px var(--crimson-glow);
+}
+
+/* Mobile-specific entrance adjustments */
+@media (max-width: 600px) {
+  .entrance-logo-wrap {
+    width: 100px; height: 100px;
+    margin-bottom: 0.75rem;
+  }
+  .entrance-flash {
+    width: 300px; height: 300px;
+  }
+  .entrance-title {
+    font-size: clamp(1.8rem, 10vw, 2.6rem);
+  }
+  .entrance-skip {
+    bottom: 15px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.7rem;
+  }
 }
 
 /* ========================================================================

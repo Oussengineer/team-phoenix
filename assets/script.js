@@ -276,10 +276,12 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Fire particle canvas — fills entire screen ---- */
+  /* ---- Fire particle canvas — fewer particles on mobile for performance ---- */
   try {
     const fCtx = fireCanvas.getContext('2d');
     let fWidth, fHeight, fParticles = [];
+    const isMobile = window.innerWidth <= 600;
+    const particleCount = isMobile ? 60 : 200;
 
     function fResize() {
       fWidth = fireCanvas.width = window.innerWidth;
@@ -291,14 +293,13 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     class FireParticle {
       constructor() { this.reset(); }
       reset() {
-        // Start particles ALL OVER the screen, not just at bottom
         this.x = Math.random() * fWidth;
         this.y = Math.random() * fHeight;
         this.vx = (Math.random() - 0.5) * 1.2;
         this.vy = (Math.random() - 0.5) * 1.2;
         this.size = Math.random() * 14 + 5;
         this.life = Math.random() * 100 + 60;
-        this.hue = 10 + Math.random() * 45; // red-orange-yellow
+        this.hue = 10 + Math.random() * 45;
         this.brightness = Math.random() * 0.5 + 0.5;
       }
       update() {
@@ -308,9 +309,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
         this.size *= 0.97;
         this.vx *= 0.98;
         this.vy *= 0.98;
-        // Drift upward slightly like rising heat
         this.vy -= 0.08;
-        // Wrap around screen edges
         if (this.x < 0) this.x = fWidth;
         if (this.x > fWidth) this.x = 0;
         if (this.y < 0) this.y = fHeight;
@@ -330,7 +329,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       }
     }
 
-    for (let i = 0; i < 200; i++) fParticles.push(new FireParticle());
+    for (let i = 0; i < particleCount; i++) fParticles.push(new FireParticle());
 
     function fAnimate() {
       fCtx.clearRect(0, 0, fWidth, fHeight);
