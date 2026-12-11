@@ -198,16 +198,36 @@ document.addEventListener('keydown', (e) => {
    ------------------------------------------------------------------ */
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button');
     const original = btn.textContent;
+    const formData = new FormData(e.target);
+
     btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(e.target.action, {
+        method: 'POST',
+        body: formData,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        btn.textContent = 'Message Sent! 🔥';
+        e.target.reset();
+      } else {
+        btn.textContent = 'Failed to send';
+      }
+    } catch (err) {
+      btn.textContent = 'Error sending';
+    }
+
     setTimeout(() => {
-      btn.textContent = 'Message Sent! 🔥';
-      e.target.reset();
-      setTimeout(() => { btn.textContent = original; }, 2000);
-    }, 1000);
+      btn.textContent = original;
+      btn.disabled = false;
+    }, 2000);
   });
 }
 
