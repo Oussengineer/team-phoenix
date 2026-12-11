@@ -399,7 +399,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
 
 /* ------------------------------------------------------------------
-   PROJECT MODAL LOGIC
+   PROJECT GALLERY MODAL LOGIC
    ------------------------------------------------------------------ */
 const projectData = {
   v1: {
@@ -407,40 +407,71 @@ const projectData = {
     type: 'Indoor • Version 1',
     desc: 'Our first indoor showcase — precision engineering meets creative design in a controlled environment. This project laid the foundation for Team Phoenix, demonstrating our ability to build with precision and passion.',
     stat1: 'Indoor', stat2: 'Version 1',
-    img: './phoenix version 1.jpeg'
+    photos: ['./phoenix version 1.jpeg', './phoenix v1.jpeg', './phoenix 1.jpeg']
   },
   v2: {
     name: 'Phoenix Version 2',
     type: 'Outdoor • Version 2',
     desc: 'Taking the flame outside — built for the elements, proven in the open air. Our outdoor project pushed the boundaries of what Team Phoenix can achieve, tested in real-world conditions.',
     stat1: 'Outdoor', stat2: 'Version 2',
-    img: './phoenix version 2.jpeg'
+    photos: ['./phoenix version 2.jpeg', './phoenix v2.jpeg', './phoenix 2.jpeg']
   }
 };
 
 const projectModal = document.getElementById('projectModal');
 const projectModalClose = document.getElementById('projectModalClose');
-const projectModalName = document.getElementById('projectModalName');
-const projectModalType = document.getElementById('projectModalType');
-const projectModalDesc = document.getElementById('projectModalDesc');
-const projectModalPhoto = document.getElementById('projectModalPhoto');
-const projectModalStat1 = document.getElementById('projectModalStat1');
-const projectModalStat2 = document.getElementById('projectModalStat2');
+const galleryModalName = document.getElementById('galleryModalName');
+const galleryModalType = document.getElementById('galleryModalType');
+const galleryModalDesc = document.getElementById('galleryModalDesc');
+const galleryPhoto = document.getElementById('galleryPhoto');
+const galleryCounter = document.getElementById('galleryCounter');
+const galleryModalStat1 = document.getElementById('galleryModalStat1');
+const galleryModalStat2 = document.getElementById('galleryModalStat2');
+const galleryPrev = document.getElementById('galleryPrev');
+const galleryNext = document.getElementById('galleryNext');
+
+let currentProjectKey = null;
+let currentPhotoIndex = 0;
 
 function openProject(key) {
   const data = projectData[key];
   if (!data) return;
 
-  projectModalName.textContent = data.name;
-  projectModalType.textContent = data.type;
-  projectModalDesc.textContent = data.desc;
-  projectModalPhoto.src = data.img;
-  projectModalPhoto.alt = data.name;
-  projectModalStat1.textContent = data.stat1;
-  projectModalStat2.textContent = data.stat2;
+  currentProjectKey = key;
+  currentPhotoIndex = 0;
 
+  galleryModalName.textContent = data.name;
+  galleryModalType.textContent = data.type;
+  galleryModalDesc.textContent = data.desc;
+  galleryModalStat1.textContent = data.stat1;
+  galleryModalStat2.textContent = data.stat2;
+
+  updateGalleryPhoto();
   projectModal.classList.add('open');
   document.body.style.overflow = 'hidden';
+}
+
+function updateGalleryPhoto() {
+  const data = projectData[currentProjectKey];
+  if (!data) return;
+
+  galleryPhoto.src = data.photos[currentPhotoIndex];
+  galleryPhoto.alt = `${data.name} - Photo ${currentPhotoIndex + 1}`;
+  galleryCounter.textContent = `${currentPhotoIndex + 1} / ${data.photos.length}`;
+}
+
+function nextPhoto() {
+  const data = projectData[currentProjectKey];
+  if (!data) return;
+  currentPhotoIndex = (currentPhotoIndex + 1) % data.photos.length;
+  updateGalleryPhoto();
+}
+
+function prevPhoto() {
+  const data = projectData[currentProjectKey];
+  if (!data) return;
+  currentPhotoIndex = (currentPhotoIndex - 1 + data.photos.length) % data.photos.length;
+  updateGalleryPhoto();
 }
 
 function closeProjectModal() {
@@ -454,10 +485,14 @@ document.querySelectorAll('.view-details').forEach(btn => {
   });
 });
 
+if (galleryNext) galleryNext.addEventListener('click', nextPhoto);
+if (galleryPrev) galleryPrev.addEventListener('click', prevPhoto);
 if (projectModalClose) projectModalClose.addEventListener('click', closeProjectModal);
 if (projectModal) projectModal.addEventListener('click', (e) => {
   if (e.target === projectModal) closeProjectModal();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeProjectModal();
+  if (e.key === 'ArrowRight') nextPhoto();
+  if (e.key === 'ArrowLeft') prevPhoto();
 });

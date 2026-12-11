@@ -68,36 +68,38 @@
   <div class="container">
     <div class="projects-grid">
       <!-- Phoenix Version 1 - Indoor -->
-      <article class="project-card reveal" data-project="v1" style="--delay: 0.1s;">
+      <article class="project-card reveal" data-project="v1" data-photos="./phoenix version 1.jpeg,./phoenix v1.jpeg,./phoenix 1.jpeg" style="--delay: 0.1s;">
         <div class="project-photo">
           <img src="./phoenix version 1.jpeg" alt="Phoenix Version 1 Indoor Project">
           <div class="project-overlay">
             <span class="project-tag">Indoor</span>
             <span class="project-type">Version 1</span>
+            <span class="photo-count">3 photos</span>
           </div>
         </div>
         <div class="project-info">
           <h3>Phoenix Version 1</h3>
           <p class="project-category">Indoor Project</p>
           <p class="project-desc">Our first indoor showcase — precision engineering meets creative design in a controlled environment.</p>
-          <button class="btn btn-outline view-details" data-project="v1" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View Details</button>
+          <button class="btn btn-outline view-details" data-project="v1" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View All Photos</button>
         </div>
       </article>
 
       <!-- Phoenix Version 2 - Outdoor -->
-      <article class="project-card reveal" data-project="v2" style="--delay: 0.2s;">
+      <article class="project-card reveal" data-project="v2" data-photos="./phoenix version 2.jpeg,./phoenix v2.jpeg,./phoenix 2.jpeg" style="--delay: 0.2s;">
         <div class="project-photo">
           <img src="./phoenix version 2.jpeg" alt="Phoenix Version 2 Outdoor Project">
           <div class="project-overlay">
             <span class="project-tag">Outdoor</span>
             <span class="project-type">Version 2</span>
+            <span class="photo-count">3 photos</span>
           </div>
         </div>
         <div class="project-info">
           <h3>Phoenix Version 2</h3>
           <p class="project-category">Outdoor Project</p>
           <p class="project-desc">Taking the flame outside — built for the elements, proven in the open air.</p>
-          <button class="btn btn-outline view-details" data-project="v2" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View Details</button>
+          <button class="btn btn-outline view-details" data-project="v2" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View All Photos</button>
         </div>
       </article>
     </div>
@@ -114,25 +116,30 @@
   </div>
 </section>
 
-<!-- ====================== PROJECT MODAL ====================== -->
+<!-- ====================== PROJECT GALLERY MODAL ====================== -->
 <div class="modal" id="projectModal">
   <div class="modal-content">
     <button class="modal-close" id="projectModalClose" aria-label="Close project">×</button>
     <div class="modal-body">
-      <div class="modal-photo">
-        <img id="projectModalPhoto" src="" alt="Project photo">
+      <div class="gallery-modal">
+        <button class="gallery-nav gallery-prev" id="galleryPrev">‹</button>
+        <div class="gallery-slider">
+          <img id="galleryPhoto" src="" alt="Project photo" class="gallery-img active">
+        </div>
+        <button class="gallery-nav gallery-next" id="galleryNext">›</button>
+        <div class="gallery-counter" id="galleryCounter">1 / 3</div>
       </div>
-      <div class="modal-details">
-        <h2 id="projectModalName">Project Name</h2>
-        <span class="modal-role" id="projectModalType">Type</span>
-        <p class="modal-bio" id="projectModalDesc">Project description coming soon.</p>
-        <div class="modal-stats">
+      <div class="gallery-details">
+        <h2 id="galleryModalName">Project Name</h2>
+        <span class="gallery-type" id="galleryModalType">Type</span>
+        <p class="gallery-desc" id="galleryModalDesc">Project description coming soon.</p>
+        <div class="gallery-stats">
           <div class="stat-item">
-            <strong id="projectModalStat1">—</strong>
+            <strong id="galleryModalStat1">—</strong>
             <span>Environment</span>
           </div>
           <div class="stat-item">
-            <strong id="projectModalStat2">—</strong>
+            <strong id="galleryModalStat2">—</strong>
             <span>Version</span>
           </div>
         </div>
