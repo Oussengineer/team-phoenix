@@ -238,7 +238,7 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   FIRE ENTRANCE OVERLAY
+   FIRE ENTRANCE OVERLAY — Bulletproof version
    ------------------------------------------------------------------ */
 (function() {
   const overlay = document.getElementById('entranceOverlay');
@@ -251,96 +251,109 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const fireCanvas = document.getElementById('entranceFireCanvas');
   if (!overlay) return;
 
-  /* ---- Fire particle canvas ---- */
-  let fWidth, fHeight, fCtx, fParticles = [];
-
-  function fResize() {
-    fWidth = fireCanvas.width = window.innerWidth;
-    fHeight = fireCanvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', fResize);
-  fResize();
-
-  class FireParticle {
-    constructor() { this.reset(); }
-    reset() {
-      this.x = Math.random() * fWidth;
-      this.y = fHeight + Math.random() * 300;
-      this.vx = (Math.random() - 0.5) * 1.2;
-      this.vy = -(Math.random() * 4 + 2);
-      this.size = Math.random() * 10 + 4;
-      this.life = Math.random() * 80 + 40;
-      this.hue = 10 + Math.random() * 40; // red-orange-yellow
-    }
-    update() {
-      this.x += this.vx;
-      this.y += this.vy;
-      this.life--;
-      this.size *= 0.94;
-      this.vy *= 0.97;
-      if (Math.random() < 0.06) this.vx += (Math.random()-0.5)*1;
-    }
-    draw() {
-      const p = 1 - this.life/120;
-      const a = Math.sin(p * Math.PI) * 0.8;
-      const g = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
-      g.addColorStop(0, `hsla(${this.hue}, 100%, 55%, ${a})`);
-      g.addColorStop(1, 'hsla(0,0%,0%,0)');
-      fCtx.fillStyle = g;
-      fCtx.beginPath();
-      fCtx.arc(this.x, this.y, this.size, 0, Math.PI*2);
-      fCtx.fill();
-    }
-  }
-
-  for (let i = 0; i < 150; i++) fParticles.push(new FireParticle());
-
-  function fAnimate() {
-    fCtx.clearRect(0, 0, fWidth, fHeight);
-    fParticles.forEach(p => {
-      p.update();
-      p.draw();
-      if (p.life <= 0 || p.size < 0.5) p.reset();
-    });
-    requestAnimationFrame(fAnimate);
-  }
-  fAnimate();
-
-  /* ---- Sequence ---- */
-  const hideEntrance = () => {
+  /* ---- Safety net: always hide entrance after 6 seconds ---- */
+  const forceHide = () => {
     overlay.classList.add('fade-out');
     setTimeout(() => {
       overlay.style.display = 'none';
       document.body.style.overflow = '';
-      document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-      });
-    }, 900);
+      try {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
+        requestAnimationFrame(() => {
+          document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+      } catch (e) { /* ignore */ }
+    }, 700);
+  };
+
+  const hideEntrance = () => {
+    clearTimeout(window.__entranceTimer);
+    forceHide();
   };
 
   skipBtn.addEventListener('click', hideEntrance);
-
-  // Sequence timing
-  setTimeout(() => {
-    flash.style.animation = 'entranceFlash 0.5s ease';
-  }, 600);
-
-  setTimeout(() => {
-    logoWrap.style.opacity = '1';
-    logoWrap.style.animation = 'entranceLogoIn 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards';
-    logoImg.style.opacity = '1';
-  }, 1200);
-
-  setTimeout(() => {
-    title.style.animation = 'entranceTitleIn 0.8s ease forwards';
-  }, 2000);
-
-  setTimeout(() => {
-    divider.style.animation = 'entranceDivide 0.8s ease forwards';
-  }, 2400);
-
-  setTimeout(hideEntrance, 4800);
+  window.__entranceTimer = setTimeout(forceHide, 6000);
 
   document.body.style.overflow = 'hidden';
+
+  /* ---- Fire particle canvas (best effort, won't block entrance) ---- */
+  try {
+    const fCtx = fireCanvas.getContext('2d');
+    let fWidth, fHeight, fParticles = [];
+
+    function fResize() {
+      fWidth = fireCanvas.width = window.innerWidth;
+      fHeight = fireCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', fResize);
+    fResize();
+
+    class FireParticle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * fWidth;
+        this.y = fHeight + Math.random() * 400;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.vy = -(Math.random() * 5 + 2);
+        this.size = Math.random() * 12 + 4;
+        this.life = Math.random() * 90 + 50;
+        this.hue = 10 + Math.random() * 45;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life--;
+        this.size *= 0.95;
+        this.vy *= 0.98;
+        if (Math.random() < 0.05) this.vx += (Math.random() - 0.5) * 1.2;
+      }
+      draw() {
+        const p = 1 - this.life / 140;
+        const a = Math.sin(p * Math.PI) * 0.85;
+        const g = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+        g.addColorStop(0, `hsla(${this.hue}, 100%, 55%, ${a})`);
+        g.addColorStop(1, 'hsla(0,0%,0%,0)');
+        fCtx.fillStyle = g;
+        fCtx.beginPath();
+        fCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        fCtx.fill();
+      }
+    }
+
+    for (let i = 0; i < 160; i++) fParticles.push(new FireParticle());
+
+    function fAnimate() {
+      fCtx.clearRect(0, 0, fWidth, fHeight);
+      fParticles.forEach(p => {
+        p.update();
+        p.draw();
+        if (p.life <= 0 || p.size < 0.5) p.reset();
+      });
+      requestAnimationFrame(fAnimate);
+    }
+    fAnimate();
+  } catch (e) {
+    // Canvas failed — entrance still works without fire
+  }
+
+  /* ---- Sequence ---- */
+  setTimeout(() => {
+    try { flash.style.animation = 'entranceFlash 0.5s ease'; } catch (e) {}
+  }, 500);
+
+  setTimeout(() => {
+    try {
+      logoWrap.style.opacity = '1';
+      logoWrap.style.animation = 'entranceLogoIn 1s cubic-bezier(0.23, 1, 0.32, 1) forwards';
+      logoImg.style.opacity = '1';
+    } catch (e) {}
+  }, 900);
+
+  setTimeout(() => {
+    try { title.style.animation = 'entranceTitleIn 0.7s ease forwards'; } catch (e) {}
+  }, 1600);
+
+  setTimeout(() => {
+    try { divider.style.animation = 'entranceDivide 0.7s ease forwards'; } catch (e) {}
+  }, 2000);
 })();
