@@ -236,3 +236,49 @@ if (contactForm) {
    ------------------------------------------------------------------ */
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+/* ------------------------------------------------------------------
+   CINEMATIC ENTRANCE OVERLAY
+   ------------------------------------------------------------------ */
+(function() {
+  const overlay = document.getElementById('entranceOverlay');
+  const skipBtn = document.getElementById('entranceSkip');
+  const embers = document.getElementById('entranceEmbers');
+  if (!overlay) return;
+
+  // Generate rising ember particles
+  const colors = ['#DC2626', '#B91C1C', '#F59E0B'];
+  for (let i = 0; i < 18; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'ember-dot';
+    dot.style.left = Math.random() * 100 + '%';
+    dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+    dot.style.animationDuration = (Math.random() * 1.2 + 0.8) + 's';
+    dot.style.animationDelay = (Math.random() * 2) + 's';
+    dot.style.width = (Math.random() * 3 + 2) + 'px';
+    dot.style.height = dot.style.width;
+    embers.appendChild(dot);
+  }
+
+  const hideEntrance = () => {
+    overlay.classList.add('fade-out');
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+      // Re-trigger reveals that may have fired while covered
+      document.querySelectorAll('.reveal').forEach(el => {
+        el.classList.remove('active');
+      });
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      });
+    }, 900);
+  };
+
+  skipBtn.addEventListener('click', hideEntrance);
+
+  // Auto-hide after 5 seconds
+  setTimeout(hideEntrance, 5000);
+
+  document.body.style.overflow = 'hidden';
+})();
