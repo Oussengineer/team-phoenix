@@ -238,7 +238,7 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   FIRE ENTRANCE OVERLAY — Bulletproof version
+   FIRE ENTRANCE OVERLAY — Plays once per session
    ------------------------------------------------------------------ */
 (function() {
   const overlay = document.getElementById('entranceOverlay');
@@ -250,6 +250,17 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const divider = document.querySelector('.entrance-divider');
   const fireCanvas = document.getElementById('entranceFireCanvas');
   if (!overlay) return;
+
+  /* ---- Only show entrance once per browser session ---- */
+  const alreadyShown = sessionStorage.getItem('phoenixEntranceShown');
+  if (alreadyShown === 'true') {
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+    return;
+  }
+
+  /* ---- Mark as shown so other pages skip it ---- */
+  sessionStorage.setItem('phoenixEntranceShown', 'true');
 
   /* ---- Safety net: always hide entrance after 6 seconds ---- */
   const forceHide = () => {
