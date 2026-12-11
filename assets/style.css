@@ -320,35 +320,47 @@ nav.scrolled {
 }
 
 /* ========================================================================
-   HERO
+   HERO — CREATIVE FULL-SCREEN DESIGN
    ======================================================================== */
 .hero {
   position: relative;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0 2rem 140px;
+  padding: 0 2rem 100px;
   overflow: hidden;
 }
 
 .hero-bg {
   position: absolute; inset: 0;
   background:
-    radial-gradient(circle at 35% 30%, rgba(220,38,38,0.16) 0%, transparent 50%),
-    radial-gradient(circle at 85% 75%, rgba(245,158,11,0.10) 0%, transparent 45%);
+    radial-gradient(circle at 30% 25%, rgba(220,38,38,0.18) 0%, transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(245,158,11,0.14) 0%, transparent 40%),
+    linear-gradient(180deg, #050506 0%, #070708 100%);
   z-index: -1;
 }
 
-.hero-content { max-width: 880px; z-index: 2; }
+.hero-bg::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: url('./assets/logo.jpg') no-repeat center center;
+  background-size: contain;
+  background-position: 50% 45%;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.hero-content { z-index: 3; display: flex; flex-direction: column; align-items: center; }
 
 .hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
   padding: 0.8rem 1.75rem;
-  background: var(--surface);
+  background: rgba(15,15,18,0.7);
   border: 1px solid var(--border-bright);
   border-radius: 50px;
   font-family: var(--font-display);
@@ -357,7 +369,7 @@ nav.scrolled {
   text-transform: uppercase;
   letter-spacing: 2.5px;
   color: var(--crimson);
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.5rem;
   backdrop-filter: blur(14px);
   box-shadow: 0 0 30px var(--crimson-soft);
   animation: float 6s ease-in-out infinite;
@@ -373,64 +385,63 @@ nav.scrolled {
 
 .hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 9vw, 7.5rem);
+  font-size: clamp(3rem, 9vw, 7rem);
   font-weight: 800;
   line-height: 0.92;
-  letter-spacing: -5px;
-  margin-bottom: 1.75rem;
-  background: linear-gradient(135deg, #fff 0%, var(--text-dim) 35%, var(--crimson) 85%, #fff 100%);
+  letter-spacing: -6px;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #fff 0%, var(--text-dim) 30%, var(--crimson) 80%, #fff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-size: 300% auto;
   animation: shimmer 7s linear infinite;
-  filter: drop-shadow(0 0 40px rgba(220,38,38,0.3));
+  filter: drop-shadow(0 0 30px rgba(220,38,38,0.25));
 }
 
 .hero p {
-  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
   color: var(--text-dim);
   font-weight: 300;
-  max-width: 640px;
+  max-width: 620px;
   margin: 0 auto 3rem;
   letter-spacing: 0.4px;
+  line-height: 1.6;
 }
 
+/* Floating logo — creative, no square-in-circle */
 .hero-visual {
-  margin-top: 4.5rem;
   position: relative;
-  display: inline-block;
-  animation: float 8s ease-in-out infinite;
-}
-
-.hero-glow-ring {
-  position: absolute; inset: -30%;
-  border: 1px solid var(--border-bright);
-  border-radius: 50%;
-  filter: blur(1px);
-  animation: rotate 24s linear infinite;
-  z-index: -1;
-}
-.hero-glow-ring::after {
-  content: ''; position: absolute; inset: -5px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--crimson), var(--amber));
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, -webkit-linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.55;
+  width: 100%;
+  max-width: 560px;
+  animation: float 10s ease-in-out infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .hero-logo {
-  width: clamp(200px, 30vw, 360px);
-  border-radius: 24px;
-  border: 1px solid var(--border-bright);
-  box-shadow: 0 0 60px var(--crimson-glow), 0 35px 70px rgba(0,0,0,0.7);
+  width: clamp(180px, 26vw, 340px);
+  height: auto;
+  border-radius: 30px;
+  filter: drop-shadow(0 0 50px var(--crimson-glow));
+  transition: all 1s var(--ease);
   position: relative;
   z-index: 2;
-  transition: transform 1s var(--ease);
 }
 .hero-visual:hover .hero-logo {
-  transform: rotate(-5deg) scale(1.06);
+  transform: rotate(-8deg) scale(1.1);
+  filter: drop-shadow(0 0 70px var(--crimson-glow), 0 0 100px var(--amber-glow));
+}
+
+.hero-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(220,38,38,0.25) 0%, transparent 60%);
+  border-radius: 50%;
+  animation: pulseGlow 6s ease-in-out infinite;
+  z-index: 1;
 }
 
 .hero-actions {
@@ -438,12 +449,12 @@ nav.scrolled {
   gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
-  margin-top: 3.25rem;
+  margin-top: 3.5rem;
 }
 
 .scroll-hint {
   position: absolute;
-  bottom: 46px; left: 50%;
+  bottom: 40px; left: 50%;
   transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
   color: var(--text-muted);
@@ -452,7 +463,7 @@ nav.scrolled {
   text-transform: uppercase;
   letter-spacing: 2.5px;
   animation: bob 3.5s ease-in-out infinite;
-  z-index: 2;
+  z-index: 3;
 }
 .scroll-hint svg line { stroke: var(--crimson); }
 
@@ -1277,4 +1288,9 @@ footer::before {
 }
 @keyframes entranceFadeOut {
   to { opacity: 0; visibility: hidden; transform: scale(1.1); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+  50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.7; }
 }
