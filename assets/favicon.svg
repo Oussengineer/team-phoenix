@@ -2,11 +2,51 @@
   <defs>
     <linearGradient id="phoenixGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#DC2626;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#F59E0B;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#F59E0B;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#EF4444;stop-opacity:1" />
     </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <rect width="100" height="100" rx="22" fill="#070708"/>
-  <path d="M50 18 Q 78 18 92 42 Q 96 62 76 77 Q 50 88 24 77 Q 4 62 8 42 Q 22 18 50 18 Z" fill="url(#phoenixGrad)"/>
-  <circle cx="50" cy="50" r="13" fill="#070708"/>
-  <path d="M50 38 Q 55 33 62 38 Q 55 43 50 38 Z" fill="#F59E0B" opacity="0.9"/>
+  <!-- Dark background circle -->
+  <circle cx="50" cy="50" r="45" fill="#0A0A0B"/>
+  <circle cx="50" cy="50" r="42" fill="#111114"/>
+  
+  <!-- Outer flame ring -->
+  <path d="M50 8 Q 70 8 82 30 Q 92 52 82 74 Q 70 92 50 92 Q 30 92 18 74 Q 8 52 18 30 Q 30 8 50 8 Z" 
+        fill="none" stroke="url(#phoenixGrad)" stroke-width="3" opacity="0.8"/>
+  
+  <!-- Phoenix body -->
+  <ellipse cx="50" cy="58" rx="7" ry="9" fill="url(#phoenixGrad)"/>
+  
+  <!-- Phoenix head -->
+  <circle cx="50" cy="44" r="6" fill="url(#phoenixGrad)"/>
+  <circle cx="52" cy="42.5" r="1.5" fill="#fff"/>
+  
+  <!-- Left wing (flame shape) -->
+  <path d="M43 56 Q 25 50 30 35 Q 38 30 46 40 Q 48 48 43 56 Z" fill="url(#phoenixGrad)" filter="url(#glow)"/>
+  
+  <!-- Right wing (flame shape) -->
+  <path d="M57 56 Q 75 50 70 35 Q 62 30 54 40 Q 52 48 57 56 Z" fill="url(#phoenixGrad)" filter="url(#glow)"/>
+  
+  <!-- Tail feathers -->
+  <path d="M46 66 Q 40 72 46 78 Q 52 72 46 66 Z" fill="url(#phoenixGrad)" opacity="0.9"/>
+  <path d="M54 66 Q 60 72 54 78 Q 48 72 54 66 Z" fill="url(#phoenixGrad)" opacity="0.9"/>
+  
+  <!-- Center ember -->
+  <circle cx="50" cy="50" r="4" fill="#FBBF24" filter="url(#glow)"/>
+  <circle cx="50" cy="50" r="1.5" fill="#fff"/>
+  
+  <!-- Rising spark particles -->
+  <circle cx="35" cy="25" r="1.5" fill="#F59E0B" opacity="0.9"/>
+  <circle cx="65" cy="28" r="1" fill="#FBBF24" opacity="0.8"/>
+  <circle cx="42" cy="18" r="1.2" fill="#EF4444" opacity="0.9"/>
+  <circle cx="58" cy="22" r="1" fill="#F59E0B" opacity="0.8"/>
+  <circle cx="30" cy="40" r="1" fill="#FBBF24" opacity="0.7"/>
+  <circle cx="70" cy="40" r="1.2" fill="#EF4444" opacity="0.7"/>
 </svg>
