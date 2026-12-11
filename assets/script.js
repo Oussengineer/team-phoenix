@@ -276,7 +276,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Fire particle canvas (best effort, won't block entrance) ---- */
+  /* ---- Fire particle canvas — fills entire screen ---- */
   try {
     const fCtx = fireCanvas.getContext('2d');
     let fWidth, fHeight, fParticles = [];
@@ -291,27 +291,37 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     class FireParticle {
       constructor() { this.reset(); }
       reset() {
+        // Start particles ALL OVER the screen, not just at bottom
         this.x = Math.random() * fWidth;
-        this.y = fHeight + Math.random() * 400;
-        this.vx = (Math.random() - 0.5) * 1.5;
-        this.vy = -(Math.random() * 5 + 2);
-        this.size = Math.random() * 12 + 4;
-        this.life = Math.random() * 90 + 50;
-        this.hue = 10 + Math.random() * 45;
+        this.y = Math.random() * fHeight;
+        this.vx = (Math.random() - 0.5) * 1.2;
+        this.vy = (Math.random() - 0.5) * 1.2;
+        this.size = Math.random() * 14 + 5;
+        this.life = Math.random() * 100 + 60;
+        this.hue = 10 + Math.random() * 45; // red-orange-yellow
+        this.brightness = Math.random() * 0.5 + 0.5;
       }
       update() {
         this.x += this.vx;
         this.y += this.vy;
         this.life--;
-        this.size *= 0.95;
+        this.size *= 0.97;
+        this.vx *= 0.98;
         this.vy *= 0.98;
-        if (Math.random() < 0.05) this.vx += (Math.random() - 0.5) * 1.2;
+        // Drift upward slightly like rising heat
+        this.vy -= 0.08;
+        // Wrap around screen edges
+        if (this.x < 0) this.x = fWidth;
+        if (this.x > fWidth) this.x = 0;
+        if (this.y < 0) this.y = fHeight;
+        if (this.y > fHeight) this.y = 0;
       }
       draw() {
-        const p = 1 - this.life / 140;
-        const a = Math.sin(p * Math.PI) * 0.85;
-        const g = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+        const p = 1 - this.life / 160;
+        const a = Math.sin(p * Math.PI) * this.brightness * 0.9;
+        const g = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2);
         g.addColorStop(0, `hsla(${this.hue}, 100%, 55%, ${a})`);
+        g.addColorStop(0.4, `hsla(${this.hue}, 100%, 60%, ${a * 0.4})`);
         g.addColorStop(1, 'hsla(0,0%,0%,0)');
         fCtx.fillStyle = g;
         fCtx.beginPath();
@@ -320,7 +330,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       }
     }
 
-    for (let i = 0; i < 160; i++) fParticles.push(new FireParticle());
+    for (let i = 0; i < 200; i++) fParticles.push(new FireParticle());
 
     function fAnimate() {
       fCtx.clearRect(0, 0, fWidth, fHeight);
@@ -339,21 +349,22 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   /* ---- Sequence ---- */
   setTimeout(() => {
     try { flash.style.animation = 'entranceFlash 0.5s ease'; } catch (e) {}
-  }, 500);
+  }, 400);
 
   setTimeout(() => {
     try {
       logoWrap.style.opacity = '1';
       logoWrap.style.animation = 'entranceLogoIn 1s cubic-bezier(0.23, 1, 0.32, 1) forwards';
       logoImg.style.opacity = '1';
+      logoImg.style.animation = 'entranceLogoPop 0.8s ease forwards';
     } catch (e) {}
-  }, 900);
+  }, 800);
 
   setTimeout(() => {
-    try { title.style.animation = 'entranceTitleIn 0.7s ease forwards'; } catch (e) {}
-  }, 1600);
+    try { title.style.animation = 'entranceTitleIn 0.8s ease forwards'; } catch (e) {}
+  }, 1500);
 
   setTimeout(() => {
-    try { divider.style.animation = 'entranceDivide 0.7s ease forwards'; } catch (e) {}
+    try { divider.style.animation = 'entranceDivide 0.8s ease forwards'; } catch (e) {}
   }, 2000);
 })();

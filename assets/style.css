@@ -1052,40 +1052,56 @@ footer::before {
 #entranceFireCanvas {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
 }
 
 .entrance-content {
   position: relative;
-  z-index: 3;
+  z-index: 10;
   text-align: center;
-  opacity: 0;
-  transform: scale(0.5);
+  opacity: 1;
+  transform: scale(1);
 }
 
 .entrance-logo-wrap {
-  width: 140px; height: 140px;
+  width: 150px; height: 150px;
   margin: 0 auto 1.25rem;
-  border-radius: 30px;
-  border: 1px solid var(--border-bright);
-  box-shadow: 0 0 50px var(--crimson-glow);
+  border-radius: 34px;
+  border: 2px solid var(--border-bright);
+  box-shadow: 0 0 60px var(--crimson-glow), 0 0 100px var(--amber-glow);
   overflow: hidden;
   position: relative;
   opacity: 0;
 }
 
+.entrance-logo-wrap::before {
+  content: '';
+  position: absolute; inset: -6px;
+  border-radius: 34px;
+  background: linear-gradient(135deg, var(--crimson), var(--amber));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, -webkit-linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  animation: entranceRing 1.5s ease forwards 0.4s;
+}
+
 .entrance-logo {
   width: 100%; height: 100%; object-fit: cover;
   opacity: 0;
-  transform: scale(0.3);
+  transform: scale(0.4);
+  filter: drop-shadow(0 0 20px rgba(220,38,38,0.5));
 }
 
 .entrance-flash {
   position: absolute;
-  inset: -50%;
-  background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 60%);
+  top: 50%; left: 50%;
+  width: 600px; height: 600px;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 40%, transparent 70%);
   opacity: 0;
   pointer-events: none;
+  z-index: 5;
 }
 
 .entrance-title {
@@ -1126,7 +1142,7 @@ footer::before {
   cursor: pointer;
   transition: all var(--transition);
   backdrop-filter: blur(10px);
-  z-index: 4;
+  z-index: 20;
 }
 .entrance-skip:hover {
   border-color: var(--crimson);
@@ -1204,6 +1220,32 @@ footer::before {
 }
 @keyframes entranceTitleIn {
   0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes entranceDivide {
+  0% { width: 0; opacity: 0; }
+  100% { width: 64px; opacity: 1; }
+}
+@keyframes entranceRing {
+  0% { opacity: 0; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes entranceFlash {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  60% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.1); }
+}
+@keyframes entranceLogoIn {
+  0% { opacity: 0; transform: scale(0.3) rotate(-12deg); filter: blur(10px); }
+  70% { opacity: 0.95; transform: scale(1.08) rotate(3deg); filter: blur(0px); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0px); }
+}
+@keyframes entranceLogoPop {
+  0% { transform: scale(0.4); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes entranceTitleIn {
+  0% { opacity: 0; transform: translateY(25px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes entranceDivide {
