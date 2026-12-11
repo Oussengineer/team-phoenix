@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Meet the Team | TEAM PHOENIX</title>
+<meta name="description" content="Meet the members of Team Phoenix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<canvas id="ambient-canvas"></canvas>
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+<div class="ambient-glow glow-3"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="brand" aria-label="Team Phoenix Home">
+      <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img">
+      <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="members.html">Meet the Team</a>
+      <a href="achievements.html">Achievements</a>
+      <a href="contact.html">Contact / Socials</a>
+    </div>
+
+    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<section class="section page">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="kicker">Meet the Team</div>
+      <div class="divider"></div>
+      <h2>Let me introduce<br>the team</h2>
+      <p>The faces behind the flame — each member brings their own spark to Team Phoenix.</p>
+    </div>
+
+    <div class="members-group reveal" style="--delay: 0.1s;">
+      <div class="group-card">
+        <div class="group-img-wrap">
+          <img src="./assets/kol.jpeg" alt="Team Phoenix full group photo">
+          <div class="group-glow"></div>
+        </div>
+        <div class="group-text">
+          <h3>Team Phoenix</h3>
+          <p>United by one spark, driven by one vision — together we burn brighter and rise higher.</p>
+          <a href="achievements.html" class="btn btn-outline" style="padding:0.8rem 1.5rem; font-size:0.85rem;">View Achievements</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header reveal" style="--delay: 0.2s; margin-top: -2rem;">
+      <div class="kicker">Our Members</div>
+      <div class="divider"></div>
+      <h2>The Faces<br>Behind the Flame</h2>
+    </div>
+
+    <div class="members-grid">
+      <!-- OUSSEMA KORKAD - Team Leader (Top) -->
+      <article class="member-card reveal" data-member="ena" style="--delay: 0.1s;">
+        <div class="member-photo">
+          <img src="./assets/ena.jpeg" alt="Oussema Korkad">
+        </div>
+        <div class="member-info">
+          <span class="member-role">Team Leader</span>
+          <h3 class="member-name">Oussema Korkad</h3>
+          <p class="member-bio">Leads the flame — guides Team Phoenix with vision, precision, and unshakable direction.</p>
+        </div>
+      </article>
+
+      <!-- FATMA ZAHRA HADOUAJ -->
+      <article class="member-card reveal" data-member="fatma" style="--delay: 0.2s;">
+        <div class="member-photo">
+          <img src="./assets/fatma.jpeg" alt="Fatma Zahra Hadouaj">
+        </div>
+        <div class="member-info">
+          <span class="member-role">Designer & Artistic</span>
+          <h3 class="member-name">Fatma Zahra Hadouaj</h3>
+          <p class="member-bio">Gives shape to the fire — artistic direction, design, and the visual soul of every project.</p>
+        </div>
+      </article>
+
+      <!-- AHMED AZIZ AOUANI -->
+      <article class="member-card reveal" data-member="aziz" style="--delay: 0.3s;">
+        <div class="member-photo">
+          <img src="./assets/aziz.jpeg" alt="Ahmed Aziz Aouani">
+        </div>
+        <div class="member-info">
+          <span class="member-role">Logistic & Materiel</span>
+          <h3 class="member-name">Ahmed Aziz Aouani</h3>
+          <p class="member-bio">Keeps the engine running — handles logistics, equipment, and every material detail behind the scenes.</p>
+        </div>
+      </article>
+
+      <!-- YASMINE BEN AHMED -->
+      <article class="member-card reveal" data-member="yasmine" style="--delay: 0.4s;">
+        <div class="member-photo">
+          <img src="./assets/yasmine.jpeg" alt="Yasmine Ben Ahmed">
+        </div>
+        <div class="member-info">
+          <span class="member-role">Star Animator</span>
+          <h3 class="member-name">Yasmine Ben Ahmed</h3>
+          <p class="member-bio">The spark that moves the group — energy, motion, and the life that animates Team Phoenix.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Member Modal -->
+<div class="modal" id="memberModal">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose" aria-label="Close profile">×</button>
+    <div class="modal-body">
+      <div class="modal-photo">
+        <img id="modalPhoto" src="" alt="Member portrait">
+      </div>
+      <div class="modal-details">
+        <h2 id="modalName">Member Name</h2>
+        <span class="modal-role" id="modalRole">Role</span>
+        <p class="modal-bio" id="modalBio">Bio coming soon.</p>
+        <div class="modal-stats">
+          <div class="stat-item">
+            <strong id="modalStat1">—</strong>
+            <span>Focus</span>
+          </div>
+          <div class="stat-item">
+            <strong id="modalStat2">—</strong>
+            <span>Strength</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img" style="width:34px;height:34px;">
+          <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+        </div>
+        <p>Rising from the ashes, building with precision.</p>
+        <p style="margin-top:0.5rem;"><strong>📧</strong> <a href="mailto:OUSSEMA.KORKAD@gmail.com" style="color:var(--crimson);">OUSSEMA.KORKAD@gmail.com</a></p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="members.html">Meet the Team</a></li>
+          <li><a href="achievements.html">Achievements</a></li>
+          <li><a href="contact.html">Contact / Socials</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-social">
+        <h4>Follow Us</h4>
+        <div class="socials">
+          <a href="https://www.instagram.com/phoenix_aeroteam/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener">📷</a>
+          <a href="#" aria-label="LinkedIn" title="LinkedIn">in</a>
+          <a href="#" aria-label="GitHub" title="GitHub">⌘</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; <span id="year"></span> Team Phoenix. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/script.js"></script>
+</body>
+</html>

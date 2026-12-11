@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Achievements | TEAM PHOENIX</title>
+<meta name="description" content="Prizes and milestones of Team Phoenix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<canvas id="ambient-canvas"></canvas>
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+<div class="ambient-glow glow-3"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="brand" aria-label="Team Phoenix Home">
+      <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img">
+      <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="members.html">Meet the Team</a>
+      <a href="achievements.html">Achievements</a>
+      <a href="contact.html">Contact / Socials</a>
+    </div>
+
+    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<section class="section achievements page">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="kicker">Achievements</div>
+      <div class="divider"></div>
+      <h2>Prizes<br>& Milestones</h2>
+      <p>Hard work recognized — trophies earned by Team Phoenix.</p>
+    </div>
+
+    <div class="achievement-spotlight reveal" style="--delay: 0.1s;">
+      <div class="spotlight-img">
+        <span class="spotlight-badge">2nd Place</span>
+        <img src="./assets/prizes.jpg" alt="Team Phoenix - 2nd Place Airshow">
+      </div>
+      <div class="spotlight-text">
+        <h3>Airshow — Phoenix</h3>
+        <span class="meta">Competition Award • 2026</span>
+        <p>Team Phoenix secured 2nd Place at the Airshow competition, recognized for creativity, precision, and teamwork. This milestone reflects our drive to rise above the challenge.</p>
+        <p style="margin-bottom:0;">More awards and events will be added here as the team grows.</p>
+      </div>
+    </div>
+
+    <div class="award-grid reveal" style="--delay: 0.3s;">
+      <div class="award-card">
+        <span class="award-icon">🏆</span>
+        <h4>Innovation Award</h4>
+        <p>Recognized for creative excellence in team projects.</p>
+      </div>
+      <div class="award-card">
+        <span class="award-icon">🥇</span>
+        <h4>Best Collaboration</h4>
+        <p>Awarded for outstanding teamwork and synergy.</p>
+      </div>
+      <div class="award-card">
+        <span class="award-icon">🔥</span>
+        <h4>Rising Star</h4>
+        <p>Celebrating growth, impact, and forward momentum.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img" style="width:34px;height:34px;">
+          <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+        </div>
+        <p>Rising from the ashes, building with precision.</p>
+        <p style="margin-top:0.5rem;"><strong>📧</strong> <a href="mailto:OUSSEMA.KORKAD@gmail.com" style="color:var(--crimson);">OUSSEMA.KORKAD@gmail.com</a></p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="members.html">Meet the Team</a></li>
+          <li><a href="achievements.html">Achievements</a></li>
+          <li><a href="contact.html">Contact / Socials</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-social">
+        <h4>Follow Us</h4>
+        <div class="socials">
+          <a href="https://www.instagram.com/phoenix_aeroteam/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener">📷</a>
+          <a href="#" aria-label="LinkedIn" title="LinkedIn">in</a>
+          <a href="#" aria-label="GitHub" title="GitHub">⌘</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; <span id="year"></span> Team Phoenix. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/script.js"></script>
+</body>
+</html>

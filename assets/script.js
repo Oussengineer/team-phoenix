@@ -1,0 +1,218 @@
+/* ========================================================================
+   TEAM PHOENIX — Shared JavaScript
+   ======================================================================== */
+
+/* ------------------------------------------------------------------
+   AMBER / CRIMSON EMBER BACKGROUND CANVAS
+   ------------------------------------------------------------------ */
+(function() {
+  const canvas = document.getElementById('ambient-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let width, height, particles = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.vx = (Math.random() - 0.5) * 0.35;
+      this.vy = (Math.random() - 0.5) * 0.35;
+      this.size = Math.random() * 140 + 70;
+      this.life = Math.random();
+      this.hue = 335 + Math.random() * 45;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life += 0.0018;
+      if (this.x < -250 || this.x > width + 250 || this.y < -250 || this.y > height + 250) this.reset();
+    }
+    draw() {
+      const alpha = Math.sin(this.life * Math.PI) * 0.14;
+      const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+      g.addColorStop(0, `hsla(${this.hue}, 100%, 50%, ${alpha})`);
+      g.addColorStop(1, 'hsla(0,0%,0%,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 16; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ------------------------------------------------------------------
+   NAVBAR SCROLL EFFECT
+   ------------------------------------------------------------------ */
+const navbar = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 40) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+/* ------------------------------------------------------------------
+   HIGHLIGHT ACTIVE NAV LINK BASED ON CURRENT PAGE
+   ------------------------------------------------------------------ */
+const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+document.querySelectorAll('.nav-links a').forEach(link => {
+  const href = link.getAttribute('href');
+  if (href === currentPage || (currentPage === '' && href === 'index.html')) {
+    link.classList.add('active');
+  }
+});
+
+/* ------------------------------------------------------------------
+   MOBILE MENU
+   ------------------------------------------------------------------ */
+const mobileMenu = document.getElementById('mobileMenu');
+const navLinks = document.getElementById('navLinks');
+if (mobileMenu && navLinks) {
+  mobileMenu.addEventListener('click', () => {
+    const isOpen = navLinks.style.display === 'flex';
+    navLinks.style.display = isOpen ? 'none' : 'flex';
+    if (!isOpen) {
+      navLinks.style.flexDirection = 'column';
+      navLinks.style.position = 'absolute';
+      navLinks.style.top = '100%';
+      navLinks.style.left = '0';
+      navLinks.style.width = '100%';
+      navLinks.style.background = 'rgba(7,7,8,0.98)';
+      navLinks.style.padding = '2rem 0';
+      navLinks.style.borderTop = '1px solid var(--border)';
+      navLinks.style.gap = '1.75rem';
+      navLinks.style.alignItems = 'center';
+    }
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => { navLinks.style.display = 'none'; });
+  });
+}
+
+/* ------------------------------------------------------------------
+   SCROLL REVEAL
+   ------------------------------------------------------------------ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -80px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ------------------------------------------------------------------
+   MEMBER MODAL LOGIC
+   ------------------------------------------------------------------ */
+const memberData = {
+  ena: {
+    name: 'Oussema Korkad',
+    role: 'Team Leader',
+    bio: 'Leads the flame — guides Team Phoenix with vision, precision, and unshakable direction.',
+    stat1: 'Leadership', stat2: 'Strategy',
+    img: './assets/ena.jpeg'
+  },
+  fatma: {
+    name: 'Fatma Zahra Hadouaj',
+    role: 'Designer & Artistic',
+    bio: 'Gives shape to the fire — artistic direction, design, and the visual soul of every project.',
+    stat1: 'Design', stat2: 'Artistic',
+    img: './assets/fatma.jpeg'
+  },
+  aziz: {
+    name: 'Ahmed Aziz Aouani',
+    role: 'Logistic & Materiel',
+    bio: 'Keeps the engine running — handles logistics, equipment, and every material detail behind the scenes.',
+    stat1: 'Logistics', stat2: 'Materiel',
+    img: './assets/aziz.jpeg'
+  },
+  yasmine: {
+    name: 'Yasmine Ben Ahmed',
+    role: 'Star Animator',
+    bio: 'The spark that moves the group — energy, motion, and the life that animates Team Phoenix.',
+    stat1: 'Animation', stat2: 'Energy',
+    img: './assets/yasmine.jpeg'
+  }
+};
+
+const modal = document.getElementById('memberModal');
+const modalClose = document.getElementById('modalClose');
+const modalName = document.getElementById('modalName');
+const modalRole = document.getElementById('modalRole');
+const modalBio = document.getElementById('modalBio');
+const modalPhoto = document.getElementById('modalPhoto');
+const modalStat1 = document.getElementById('modalStat1');
+const modalStat2 = document.getElementById('modalStat2');
+
+function openMember(key) {
+  const data = memberData[key];
+  if (!data) return;
+  modalName.textContent = data.name;
+  modalRole.textContent = data.role;
+  modalBio.textContent = data.bio;
+  modalPhoto.src = data.img;
+  modalPhoto.alt = data.name;
+  modalStat1.textContent = data.stat1;
+  modalStat2.textContent = data.stat2;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.member-card').forEach(card => {
+  card.addEventListener('click', () => {
+    openMember(card.getAttribute('data-member'));
+  });
+});
+
+if (modalClose) modalClose.addEventListener('click', closeModal);
+if (modal) modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ------------------------------------------------------------------
+   CONTACT FORM
+   ------------------------------------------------------------------ */
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const original = btn.textContent;
+    btn.textContent = 'Sending...';
+    setTimeout(() => {
+      btn.textContent = 'Message Sent! 🔥';
+      e.target.reset();
+      setTimeout(() => { btn.textContent = original; }, 2000);
+    }, 1000);
+  });
+}
+
+/* ------------------------------------------------------------------
+   YEAR
+   ------------------------------------------------------------------ */
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
