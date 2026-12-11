@@ -397,3 +397,67 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     try { divider.style.animation = 'entranceDivide 0.8s ease forwards'; } catch (e) {}
   }, 2000);
 })();
+
+/* ------------------------------------------------------------------
+   PROJECT MODAL LOGIC
+   ------------------------------------------------------------------ */
+const projectData = {
+  v1: {
+    name: 'Phoenix Version 1',
+    type: 'Indoor • Version 1',
+    desc: 'Our first indoor showcase — precision engineering meets creative design in a controlled environment. This project laid the foundation for Team Phoenix, demonstrating our ability to build with precision and passion.',
+    stat1: 'Indoor', stat2: 'Version 1',
+    img: './phoenix version 1.jpeg'
+  },
+  v2: {
+    name: 'Phoenix Version 2',
+    type: 'Outdoor • Version 2',
+    desc: 'Taking the flame outside — built for the elements, proven in the open air. Our outdoor project pushed the boundaries of what Team Phoenix can achieve, tested in real-world conditions.',
+    stat1: 'Outdoor', stat2: 'Version 2',
+    img: './phoenix version 2.jpeg'
+  }
+};
+
+const projectModal = document.getElementById('projectModal');
+const projectModalClose = document.getElementById('projectModalClose');
+const projectModalName = document.getElementById('projectModalName');
+const projectModalType = document.getElementById('projectModalType');
+const projectModalDesc = document.getElementById('projectModalDesc');
+const projectModalPhoto = document.getElementById('projectModalPhoto');
+const projectModalStat1 = document.getElementById('projectModalStat1');
+const projectModalStat2 = document.getElementById('projectModalStat2');
+
+function openProject(key) {
+  const data = projectData[key];
+  if (!data) return;
+
+  projectModalName.textContent = data.name;
+  projectModalType.textContent = data.type;
+  projectModalDesc.textContent = data.desc;
+  projectModalPhoto.src = data.img;
+  projectModalPhoto.alt = data.name;
+  projectModalStat1.textContent = data.stat1;
+  projectModalStat2.textContent = data.stat2;
+
+  projectModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProjectModal() {
+  projectModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.view-details').forEach(btn => {
+  btn.addEventListener('click', () => {
+    openProject(btn.getAttribute('data-project'));
+  });
+});
+
+if (projectModalClose) projectModalClose.addEventListener('click', closeProjectModal);
+if (projectModal) projectModal.addEventListener('click', (e) => {
+  if (e.target === projectModal) closeProjectModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeProjectModal();
+});
