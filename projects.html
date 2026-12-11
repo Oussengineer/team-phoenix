@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Projects | TEAM PHOENIX</title>
+<meta name="description" content="Team Phoenix projects — indoor and outdoor innovations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="entrance-overlay" id="entranceOverlay">
+  <canvas id="entranceFireCanvas"></canvas>
+  <div class="entrance-flash"></div>
+  <div class="entrance-content">
+    <div class="entrance-logo-wrap">
+      <img src="./assets/logo.jpg" alt="Team Phoenix" class="entrance-logo">
+    </div>
+    <div class="entrance-title">TEAM PHOENIX</div>
+    <div class="entrance-divider"></div>
+  </div>
+  <div class="entrance-skip" id="entranceSkip">Enter</div>
+</div>
+
+<canvas id="ambient-canvas"></canvas>
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+<div class="ambient-glow glow-3"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="brand" aria-label="Team Phoenix Home">
+      <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img">
+      <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="members.html">Meet the Team</a>
+      <a href="achievements.html">Achievements</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact.html">Contact / Socials</a>
+    </div>
+
+    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<!-- ====================== PROJECTS HERO ====================== -->
+<section class="section page">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="kicker">Our Projects</div>
+      <div class="divider"></div>
+      <h2>Innovation<br>in Action</h2>
+      <p>From indoor concepts to outdoor showcases — Team Phoenix builds what matters.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== PROJECT CARDS ====================== -->
+<section class="section page">
+  <div class="container">
+    <div class="projects-grid">
+      <!-- Phoenix Version 1 - Indoor -->
+      <article class="project-card reveal" style="--delay: 0.1s;">
+        <div class="project-photo">
+          <img src="./phoenix version 1.jpeg" alt="Phoenix Version 1 Indoor Project">
+          <div class="project-overlay">
+            <span class="project-tag">Indoor</span>
+            <span class="project-type">Version 1</span>
+          </div>
+        </div>
+        <div class="project-info">
+          <h3>Phoenix Version 1</h3>
+          <p class="project-category">Indoor Project</p>
+          <p class="project-desc">Our first indoor showcase — precision engineering meets creative design in a controlled environment.</p>
+          <a href="#" class="btn btn-outline" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View Details</a>
+        </div>
+      </article>
+
+      <!-- Phoenix Version 2 - Outdoor -->
+      <article class="project-card reveal" style="--delay: 0.2s;">
+        <div class="project-photo">
+          <img src="./phoenix version 2.jpeg" alt="Phoenix Version 2 Outdoor Project">
+          <div class="project-overlay">
+            <span class="project-tag">Outdoor</span>
+            <span class="project-type">Version 2</span>
+          </div>
+        </div>
+        <div class="project-info">
+          <h3>Phoenix Version 2</h3>
+          <p class="project-category">Outdoor Project</p>
+          <p class="project-desc">Taking the flame outside — built for the elements, proven in the open air.</p>
+          <a href="#" class="btn btn-outline" style="padding:0.7rem 1.5rem; font-size:0.85rem;">View Details</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- Future Projects Spotlight -->
+    <div class="future-projects reveal" style="--delay: 0.3s;">
+      <div class="future-card">
+        <div class="future-badge">Coming Soon</div>
+        <h3>Phoenix Version 3</h3>
+        <p>Next generation innovation — stay tuned for our most ambitious project yet.</p>
+        <div class="future-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="./assets/logo.jpg" alt="Team Phoenix logo" class="brand-img" style="width:34px;height:34px;">
+          <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
+        </div>
+        <p>Rising from the ashes, building with precision.</p>
+        <p style="margin-top:0.5rem;"><strong>📧</strong> <a href="mailto:OUSSEMA.KORKAD@gmail.com" style="color:var(--crimson);">OUSSEMA.KORKAD@gmail.com</a></p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="members.html">Meet the Team</a></li>
+          <li><a href="achievements.html">Achievements</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="contact.html">Contact / Socials</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-social">
+        <h4>Follow Us</h4>
+        <div class="socials">
+          <a href="https://www.instagram.com/phoenix_aeroteam/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16.5" cy="7.5" r="1.5" fill="currentColor"/>
+            </svg>
+          </a>
+          <a href="#" aria-label="LinkedIn" title="LinkedIn">in</a>
+          <a href="#" aria-label="GitHub" title="GitHub">⌘</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; <span id="year"></span> Team Phoenix. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/script.js"></script>
+</body>
+</html>
