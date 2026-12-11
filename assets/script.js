@@ -252,15 +252,34 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   if (!overlay) return;
 
   /* ---- Only show entrance once per browser session ---- */
-  const alreadyShown = sessionStorage.getItem('phoenixEntranceShown');
-  if (alreadyShown === 'true') {
+  let alreadyShown = false;
+  try {
+    alreadyShown = sessionStorage.getItem('phoenixEntranceShown') === 'true';
+  } catch (e) {
+    // sessionStorage blocked (private mode) — allow entrance
+  }
+
+  if (alreadyShown) {
     overlay.style.display = 'none';
     document.body.style.overflow = '';
+    // Trigger reveal animations for content already in view
+    setTimeout(() => {
+      document.querySelectorAll('.reveal').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) {
+          el.classList.add('active');
+        }
+      });
+    }, 100);
     return;
   }
 
   /* ---- Mark as shown so other pages skip it ---- */
-  sessionStorage.setItem('phoenixEntranceShown', 'true');
+  try {
+    sessionStorage.setItem('phoenixEntranceShown', 'true');
+  } catch (e) {
+    // sessionStorage blocked — entrance will show on each page in private mode
+  }
 
   /* ---- Safety net: always hide entrance after 6 seconds ---- */
   const forceHide = () => {
