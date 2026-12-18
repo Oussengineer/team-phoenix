@@ -306,73 +306,26 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Fire particle canvas — fewer particles on mobile for performance ---- */
+  /* ---- Background Video — subtle, artistic entrance ---- */
   try {
-    const fCtx = fireCanvas.getContext('2d');
-    let fWidth, fHeight, fParticles = [];
-    const isMobile = window.innerWidth <= 600;
-    const particleCount = isMobile ? 60 : 200;
+    const entranceVideo = document.getElementById('entranceVideo');
+    entranceVideo.muted = true;
+    entranceVideo.loop = false;
+    entranceVideo.playsInline = true;
+    entranceVideo.style.opacity = '0.8';
 
-    function fResize() {
-      fWidth = fireCanvas.width = window.innerWidth;
-      fHeight = fireCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', fResize);
-    fResize();
+    // Play video and sync entrance timing with it
+    entranceVideo.play().catch(e => {
+      // Autoplay blocked — still show entrance
+    });
 
-    class FireParticle {
-      constructor() { this.reset(); }
-      reset() {
-        this.x = Math.random() * fWidth;
-        this.y = Math.random() * fHeight;
-        this.vx = (Math.random() - 0.5) * 1.2;
-        this.vy = (Math.random() - 0.5) * 1.2;
-        this.size = Math.random() * 14 + 5;
-        this.life = Math.random() * 100 + 60;
-        this.hue = 10 + Math.random() * 45;
-        this.brightness = Math.random() * 0.5 + 0.5;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.life--;
-        this.size *= 0.97;
-        this.vx *= 0.98;
-        this.vy *= 0.98;
-        this.vy -= 0.08;
-        if (this.x < 0) this.x = fWidth;
-        if (this.x > fWidth) this.x = 0;
-        if (this.y < 0) this.y = fHeight;
-        if (this.y > fHeight) this.y = 0;
-      }
-      draw() {
-        const p = 1 - this.life / 160;
-        const a = Math.sin(p * Math.PI) * this.brightness * 0.9;
-        const g = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2);
-        g.addColorStop(0, `hsla(${this.hue}, 100%, 55%, ${a})`);
-        g.addColorStop(0.4, `hsla(${this.hue}, 100%, 60%, ${a * 0.4})`);
-        g.addColorStop(1, 'hsla(0,0%,0%,0)');
-        fCtx.fillStyle = g;
-        fCtx.beginPath();
-        fCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        fCtx.fill();
-      }
-    }
+    // Hide entrance when video ends or after timeout
+    const videoDuration = entranceVideo.duration || 6;
+    const hideTime = Math.min(videoDuration * 1000, 7000);
 
-    for (let i = 0; i < particleCount; i++) fParticles.push(new FireParticle());
-
-    function fAnimate() {
-      fCtx.clearRect(0, 0, fWidth, fHeight);
-      fParticles.forEach(p => {
-        p.update();
-        p.draw();
-        if (p.life <= 0 || p.size < 0.5) p.reset();
-      });
-      requestAnimationFrame(fAnimate);
-    }
-    fAnimate();
+    window.__entranceTimer = setTimeout(forceHide, hideTime);
   } catch (e) {
-    // Canvas failed — entrance still works without fire
+    window.__entranceTimer = setTimeout(forceHide, 6000);
   }
 
   /* ---- Sequence ---- */
