@@ -248,17 +248,11 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Video setup: muted, no loop, plays inline, auto preload ---- */
-  entranceVideo.muted = true;
-  entranceVideo.loop = false;
-  entranceVideo.playsInline = true;
-  entranceVideo.webkitPlaysInline = true;
-  entranceVideo.preload = 'auto';
-
-  let videoEnded = false;
   let hideCalled = false;
+  let started = false;
 
-  /* ---- Hide entrance ---- */
+  const showSkip = () => { if (skipBtn) skipBtn.classList.add('visible'); };
+
   const hideEntrance = () => {
     if (hideCalled) return;
     hideCalled = true;
@@ -266,43 +260,88 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     setTimeout(() => {
       overlay.style.display = 'none';
       document.body.style.overflow = '';
+      // Re-trigger reveals for content in view
       try {
         document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
         requestAnimationFrame(() => {
-          document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+          document.querySelectorAll('.reveal').forEach(el => {
+            if (typeof observer !== 'undefined') observer.observe(el);
+          });
         });
       } catch (e) { /* ignore */ }
     }, 600);
   };
 
-  skipBtn.addEventListener('click', hideEntrance);
+  if (skipBtn) skipBtn.addEventListener('click', hideEntrance);
+
+  // Video setup (important for autoplay on mobile/desktop)
+  entranceVideo.muted = true;
+  entranceVideo.defaultMuted = true;
+  entranceVideo.volume = 0;
+  entranceVideo.playsInline = true;
+  entranceVideo.setAttribute('muted', '');
+  entranceVideo.setAttribute('playsinline', '');
+  entranceVideo.setAttribute('webkit-playsinline', '');
+  entranceVideo.preload = 'auto';
+  entranceVideo.loop = false;
+
+  const tryPlay = () => {
+    if (hideCalled || started) return;
+    try {
+      const p = entranceVideo.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => { started = true; }).catch(() => {
+          // Autoplay blocked — let user skip
+          showSkip();
+        });
+      } else {
+        // Older browsers
+        started = !entranceVideo.paused;
+      }
+    } catch (e) {
+      showSkip();
+    }
+  };
+
+  entranceVideo.addEventListener('playing', () => {
+    started = true;
+    showSkip();
+  });
 
   entranceVideo.addEventListener('ended', () => {
-    videoEnded = true;
-    skipBtn.classList.add('visible');
-    setTimeout(hideEntrance, 1000);
+    showSkip();
+    setTimeout(hideEntrance, 600);
   });
 
   entranceVideo.addEventListener('error', () => {
-    skipBtn.classList.add('visible');
-    setTimeout(hideEntrance, 1000);
+    // Video missing/unsupported — don't block the site
+    showSkip();
+    setTimeout(hideEntrance, 500);
   });
 
-  // Show skip button while video plays
-  entranceVideo.addEventListener('playing', () => {
-    skipBtn.classList.add('visible');
-  });
+  // Try playing as soon as possible
+  if (entranceVideo.readyState >= 2) {
+    tryPlay();
+  } else {
+    entranceVideo.addEventListener('loadedmetadata', tryPlay, { once: true });
+    entranceVideo.addEventListener('canplay', tryPlay, { once: true });
+  }
 
-  // Try to play video
-  entranceVideo.play().then(() => {
-    // Playing
-  }).catch(() => {
-    // Autoplay blocked — show skip button
-    skipBtn.classList.add('visible');
-  });
+  // Also try on window load (covers some mobile cases)
+  window.addEventListener('load', tryPlay, { once: true });
 
-  // Safety net: hide after 12 seconds max
-  setTimeout(hideEntrance, 12000);
+  // If it still hasn't started, show skip (user can enter). Do NOT auto-hide early.
+  setTimeout(() => {
+    if (!started && !hideCalled) showSkip();
+  }, 1500);
+
+  // Last-resort safety net (in case 'ended' never fires)
+  setTimeout(() => {
+    if (!hideCalled) {
+      showSkip();
+      hideEntrance();
+    }
+  }, 20000);
 })();
 
   /* ---- Sequence ---- */
