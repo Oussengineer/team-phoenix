@@ -248,21 +248,20 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Video setup ---- */
+  /* ---- Video setup: muted, no loop, plays inline, auto preload ---- */
   entranceVideo.muted = true;
   entranceVideo.loop = false;
   entranceVideo.playsInline = true;
   entranceVideo.webkitPlaysInline = true;
-  entranceVideo.preload = 'metadata';
+  entranceVideo.preload = 'auto';
 
-  let videoStarted = false;
   let videoEnded = false;
-  let videoError = false;
+  let hideCalled = false;
 
   /* ---- Hide entrance ---- */
   const hideEntrance = () => {
-    if (videoEnded) return;
-    videoEnded = true;
+    if (hideCalled) return;
+    hideCalled = true;
     overlay.classList.add('fade-out');
     setTimeout(() => {
       overlay.style.display = 'none';
@@ -278,22 +277,6 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   skipBtn.addEventListener('click', hideEntrance);
 
-  entranceVideo.addEventListener('loadeddata', () => {
-    videoStarted = true;
-    // Try to play
-    entranceVideo.play().then(() => {
-      // Playing successfully
-    }).catch(() => {
-      // Autoplay blocked by browser
-      skipBtn.classList.add('visible');
-      setTimeout(hideEntrance, 800);
-    });
-  });
-
-  entranceVideo.addEventListener('playing', () => {
-    videoStarted = true;
-  });
-
   entranceVideo.addEventListener('ended', () => {
     videoEnded = true;
     skipBtn.classList.add('visible');
@@ -301,21 +284,25 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   });
 
   entranceVideo.addEventListener('error', () => {
-    videoError = true;
     skipBtn.classList.add('visible');
-    setTimeout(hideEntrance, 800);
+    setTimeout(hideEntrance, 1000);
   });
 
-  // If video doesn't load within 2 seconds, skip immediately
-  setTimeout(() => {
-    if (!videoStarted && !videoEnded && !videoError) {
-      skipBtn.classList.add('visible');
-      setTimeout(hideEntrance, 500);
-    }
-  }, 2000);
+  // Show skip button while video plays
+  entranceVideo.addEventListener('playing', () => {
+    skipBtn.classList.add('visible');
+  });
 
-  // Safety net: hide after 10 seconds max
-  setTimeout(hideEntrance, 10000);
+  // Try to play video
+  entranceVideo.play().then(() => {
+    // Playing
+  }).catch(() => {
+    // Autoplay blocked — show skip button
+    skipBtn.classList.add('visible');
+  });
+
+  // Safety net: hide after 12 seconds max
+  setTimeout(hideEntrance, 12000);
 })();
 
   /* ---- Sequence ---- */
