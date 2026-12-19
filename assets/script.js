@@ -238,7 +238,7 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   VIDEO ENTRANCE OVERLAY — Plays on every page visit
+   VIDEO ENTRANCE OVERLAY — Plays once per session
    ------------------------------------------------------------------ */
 (function() {
   const overlay = document.getElementById('entranceOverlay');
@@ -246,20 +246,41 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const entranceVideo = document.getElementById('entranceVideo');
   if (!overlay || !entranceVideo) return;
 
+  // Only show entrance once per browser session (prevents lag/replay on every page)
+  try {
+    if (sessionStorage.getItem('phoenixEntranceShown') === '1') {
+      overlay.style.display = 'none';
+      overlay.classList.add('fade-out');
+      entranceVideo.removeAttribute('src');
+      entranceVideo.load();
+      return;
+    }
+  } catch (e) { /* ignore storage errors */ }
+
+  try { sessionStorage.setItem('phoenixEntranceShown', '1'); } catch (e) { /* ignore */ }
+
   document.body.style.overflow = 'hidden';
 
   let hideCalled = false;
   let started = false;
+  let endPoll = null;
 
   const showSkip = () => { if (skipBtn) skipBtn.classList.add('visible'); };
 
   const hideEntrance = () => {
     if (hideCalled) return;
     hideCalled = true;
+    if (endPoll) { clearInterval(endPoll); endPoll = null; }
     overlay.classList.add('fade-out');
     setTimeout(() => {
       overlay.style.display = 'none';
       document.body.style.overflow = '';
+      // Release video resources after hiding to avoid lag/memory use
+      try {
+        entranceVideo.pause();
+        entranceVideo.removeAttribute('src');
+        entranceVideo.load();
+      } catch (e) { /* ignore */ }
       // Re-trigger reveals for content in view
       try {
         document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
@@ -273,6 +294,8 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   };
 
   if (skipBtn) skipBtn.addEventListener('click', hideEntrance);
+  // Show skip immediately so users on slow PCs can bypass lag
+  showSkip();
 
   // Video setup (important for autoplay on mobile/desktop)
   entranceVideo.muted = true;
@@ -282,7 +305,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   entranceVideo.setAttribute('muted', '');
   entranceVideo.setAttribute('playsinline', '');
   entranceVideo.setAttribute('webkit-playsinline', '');
-  entranceVideo.preload = 'auto';
+  entranceVideo.preload = 'metadata';
   entranceVideo.loop = false;
 
   const tryPlay = () => {
@@ -334,8 +357,8 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   entranceVideo.addEventListener('stalled', () => { /* ignore */ });
 
   // Polling fallback: some mobile browsers don't fire 'ended' reliably
-  const endPoll = setInterval(() => {
-    if (hideCalled || finishing) { clearInterval(endPoll); return; }
+  endPoll = setInterval(() => {
+    if (hideCalled || finishing) { clearInterval(endPoll); endPoll = null; return; }
     maybeFinished();
     // If video played and is now paused at (near) end without ended event
     const d = entranceVideo.duration;
@@ -343,6 +366,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     if (started && entranceVideo.paused && Number.isFinite(d) && d > 0 && Number.isFinite(t) && t >= d - 0.5) {
       finishEntrance();
       clearInterval(endPoll);
+      endPoll = null;
     }
   }, 250);
 
