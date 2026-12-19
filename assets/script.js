@@ -384,29 +384,6 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   }
 })();
 
-  /* ---- Sequence ---- */
-  setTimeout(() => {
-    try { flash.style.animation = 'entranceFlash 0.5s ease'; } catch (e) {}
-  }, 400);
-
-  setTimeout(() => {
-    try {
-      logoWrap.style.opacity = '1';
-      logoWrap.style.animation = 'entranceLogoIn 1s cubic-bezier(0.23, 1, 0.32, 1) forwards';
-      logoImg.style.opacity = '1';
-      logoImg.style.animation = 'entranceLogoPop 0.8s ease forwards';
-    } catch (e) {}
-  }, 800);
-
-  setTimeout(() => {
-    try { title.style.animation = 'entranceTitleIn 0.8s ease forwards'; } catch (e) {}
-  }, 1500);
-
-  setTimeout(() => {
-    try { divider.style.animation = 'entranceDivide 0.8s ease forwards'; } catch (e) {}
-  }, 2000);
-})();
-
 /* ------------------------------------------------------------------
    PROJECT GALLERY MODAL LOGIC
    ------------------------------------------------------------------ */
