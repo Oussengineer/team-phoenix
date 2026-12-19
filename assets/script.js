@@ -248,17 +248,18 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   document.body.style.overflow = 'hidden';
 
-  /* ---- Video setup: muted, no loop, plays inline, preload ---- */
+  /* ---- Video setup ---- */
   entranceVideo.muted = true;
   entranceVideo.loop = false;
   entranceVideo.playsInline = true;
   entranceVideo.webkitPlaysInline = true;
-  entranceVideo.preload = 'auto';
+  entranceVideo.preload = 'metadata';
 
   let videoStarted = false;
   let videoEnded = false;
+  let videoError = false;
 
-  /* ---- Hide entrance when video ends ---- */
+  /* ---- Hide entrance ---- */
   const hideEntrance = () => {
     if (videoEnded) return;
     videoEnded = true;
@@ -272,18 +273,20 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
           document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         });
       } catch (e) { /* ignore */ }
-    }, 800);
+    }, 600);
   };
 
   skipBtn.addEventListener('click', hideEntrance);
 
-  entranceVideo.addEventListener('loadedmetadata', () => {
-    // Video loaded OK
+  entranceVideo.addEventListener('loadeddata', () => {
     videoStarted = true;
-    entranceVideo.play().catch(e => {
-      // Autoplay blocked — show skip button
+    // Try to play
+    entranceVideo.play().then(() => {
+      // Playing successfully
+    }).catch(() => {
+      // Autoplay blocked by browser
       skipBtn.classList.add('visible');
-      setTimeout(hideEntrance, 1000);
+      setTimeout(hideEntrance, 800);
     });
   });
 
@@ -294,24 +297,25 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   entranceVideo.addEventListener('ended', () => {
     videoEnded = true;
     skipBtn.classList.add('visible');
-    setTimeout(hideEntrance, 1500);
+    setTimeout(hideEntrance, 1000);
   });
 
   entranceVideo.addEventListener('error', () => {
+    videoError = true;
     skipBtn.classList.add('visible');
-    setTimeout(hideEntrance, 1500);
+    setTimeout(hideEntrance, 800);
   });
 
-  // If video doesn't start playing within 3 seconds, skip to site
+  // If video doesn't load within 2 seconds, skip immediately
   setTimeout(() => {
-    if (!videoStarted && !videoEnded) {
+    if (!videoStarted && !videoEnded && !videoError) {
       skipBtn.classList.add('visible');
-      setTimeout(hideEntrance, 1500);
+      setTimeout(hideEntrance, 500);
     }
-  }, 3000);
+  }, 2000);
 
-  // Safety net: hide after 15 seconds max
-  setTimeout(hideEntrance, 15000);
+  // Safety net: hide after 10 seconds max
+  setTimeout(hideEntrance, 10000);
 })();
 
   /* ---- Sequence ---- */
