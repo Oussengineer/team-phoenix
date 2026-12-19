@@ -303,15 +303,31 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     }
   };
 
+  let finishing = false;
+  const finishEntrance = () => {
+    if (finishing || hideCalled) return;
+    finishing = true;
+    showSkip();
+    setTimeout(hideEntrance, 400);
+  };
+
+  const maybeFinished = () => {
+    if (hideCalled) return;
+    if (entranceVideo.ended) { finishEntrance(); return; }
+    const d = entranceVideo.duration;
+    if (Number.isFinite(d) && d > 0 && entranceVideo.currentTime >= d - 0.3) {
+      finishEntrance();
+    }
+  };
+
   entranceVideo.addEventListener('playing', () => {
     started = true;
     showSkip();
   });
 
-  entranceVideo.addEventListener('ended', () => {
-    showSkip();
-    setTimeout(hideEntrance, 600);
-  });
+  entranceVideo.addEventListener('ended', finishEntrance);
+  entranceVideo.addEventListener('timeupdate', maybeFinished);
+  entranceVideo.addEventListener('pause', maybeFinished);
 
   entranceVideo.addEventListener('error', () => {
     // Video missing/unsupported — don't block the site
@@ -335,13 +351,20 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     if (!started && !hideCalled) showSkip();
   }, 1500);
 
-  // Last-resort safety net (in case 'ended' never fires)
-  setTimeout(() => {
-    if (!hideCalled) {
-      showSkip();
-      hideEntrance();
-    }
-  }, 20000);
+  // Safety net based on video duration (fallback to 15s)
+  const scheduleDurationFallback = () => {
+    const d = entranceVideo.duration;
+    const ms = (Number.isFinite(d) && d > 0) ? (d * 1000 + 1500) : 15000;
+    setTimeout(() => {
+      if (!hideCalled) finishEntrance();
+    }, ms);
+  };
+  if (entranceVideo.readyState >= 1 && Number.isFinite(entranceVideo.duration)) {
+    scheduleDurationFallback();
+  } else {
+    entranceVideo.addEventListener('loadedmetadata', scheduleDurationFallback, { once: true });
+    setTimeout(() => { if (!hideCalled) finishEntrance(); }, 18000); // absolute last resort
+  }
 })();
 
   /* ---- Sequence ---- */
