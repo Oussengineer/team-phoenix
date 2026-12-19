@@ -308,14 +308,16 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     if (finishing || hideCalled) return;
     finishing = true;
     showSkip();
-    setTimeout(hideEntrance, 400);
+    try { entranceVideo.pause(); } catch (e) { /* ignore */ }
+    setTimeout(hideEntrance, 300);
   };
 
   const maybeFinished = () => {
-    if (hideCalled) return;
+    if (hideCalled || finishing) return;
     if (entranceVideo.ended) { finishEntrance(); return; }
     const d = entranceVideo.duration;
-    if (Number.isFinite(d) && d > 0 && entranceVideo.currentTime >= d - 0.3) {
+    const t = entranceVideo.currentTime;
+    if (Number.isFinite(d) && d > 0 && Number.isFinite(t) && t >= d - 0.35) {
       finishEntrance();
     }
   };
@@ -328,6 +330,21 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   entranceVideo.addEventListener('ended', finishEntrance);
   entranceVideo.addEventListener('timeupdate', maybeFinished);
   entranceVideo.addEventListener('pause', maybeFinished);
+  entranceVideo.addEventListener('waiting', () => { /* ignore buffering */ });
+  entranceVideo.addEventListener('stalled', () => { /* ignore */ });
+
+  // Polling fallback: some mobile browsers don't fire 'ended' reliably
+  const endPoll = setInterval(() => {
+    if (hideCalled || finishing) { clearInterval(endPoll); return; }
+    maybeFinished();
+    // If video played and is now paused at (near) end without ended event
+    const d = entranceVideo.duration;
+    const t = entranceVideo.currentTime;
+    if (started && entranceVideo.paused && Number.isFinite(d) && d > 0 && Number.isFinite(t) && t >= d - 0.5) {
+      finishEntrance();
+      clearInterval(endPoll);
+    }
+  }, 250);
 
   entranceVideo.addEventListener('error', () => {
     // Video missing/unsupported — don't block the site
