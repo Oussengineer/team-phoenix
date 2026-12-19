@@ -238,7 +238,7 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   VIDEO ENTRANCE OVERLAY — Plays once per session
+   VIDEO ENTRANCE OVERLAY — Plays on every page visit
    ------------------------------------------------------------------ */
 (function() {
   const overlay = document.getElementById('entranceOverlay');
@@ -246,42 +246,13 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const entranceVideo = document.getElementById('entranceVideo');
   if (!overlay || !entranceVideo) return;
 
-  /* ---- Only show entrance once per browser session ---- */
-  let alreadyShown = false;
-  try {
-    alreadyShown = sessionStorage.getItem('phoenixEntranceShown') === 'true';
-  } catch (e) {
-    // sessionStorage blocked (private mode) — allow entrance
-  }
-
-  if (alreadyShown) {
-    overlay.style.display = 'none';
-    document.body.style.overflow = '';
-    // Trigger reveal animations for content already in view
-    setTimeout(() => {
-      document.querySelectorAll('.reveal').forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 100) {
-          el.classList.add('active');
-        }
-      });
-    }, 100);
-    return;
-  }
-
-  /* ---- Mark as shown so other pages skip it ---- */
-  try {
-    sessionStorage.setItem('phoenixEntranceShown', 'true');
-  } catch (e) {
-    // sessionStorage blocked — entrance will show on each page in private mode
-  }
-
   document.body.style.overflow = 'hidden';
 
-  /* ---- Video setup: muted, no loop, plays inline ---- */
+  /* ---- Video setup: muted, no loop, plays inline, preload ---- */
   entranceVideo.muted = true;
   entranceVideo.loop = false;
   entranceVideo.playsInline = true;
+  entranceVideo.preload = 'auto';
 
   /* ---- Hide entrance when video ends ---- */
   const hideEntrance = () => {
@@ -300,16 +271,27 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   skipBtn.addEventListener('click', hideEntrance);
 
-  entranceVideo.addEventListener('ended', hideEntrance);
+  entranceVideo.addEventListener('ended', () => {
+    // Show skip button briefly, then auto-hide
+    skipBtn.classList.add('visible');
+    setTimeout(hideEntrance, 1500);
+  });
+
+  // If video fails to play or is blocked
+  entranceVideo.addEventListener('error', () => {
+    skipBtn.classList.add('visible');
+    setTimeout(hideEntrance, 2000);
+  });
 
   // Play video
   entranceVideo.play().catch(e => {
-    // Autoplay blocked — hide entrance anyway after short delay
+    // Autoplay blocked — show skip button
+    skipBtn.classList.add('visible');
     setTimeout(hideEntrance, 1000);
   });
 
-  // Safety net: hide after 10 seconds max
-  setTimeout(hideEntrance, 10000);
+  // Safety net: hide after 15 seconds max
+  setTimeout(hideEntrance, 15000);
 })();
 
   /* ---- Sequence ---- */

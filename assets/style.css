@@ -1551,10 +1551,16 @@ footer::before {
   box-shadow: 0 0 20px var(--crimson-glow);
 }
 
-/* Hide skip button during video — only show after fade starts */
+/* Hide skip button during video — only show after video ends */
 .entrance-skip {
   opacity: 0;
   visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.entrance-skip.visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Mobile-specific entrance adjustments */
