@@ -238,18 +238,13 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   FIRE ENTRANCE OVERLAY — Plays once per session
+   VIDEO ENTRANCE OVERLAY — Plays once per session
    ------------------------------------------------------------------ */
 (function() {
   const overlay = document.getElementById('entranceOverlay');
   const skipBtn = document.getElementById('entranceSkip');
-  const logoWrap = document.querySelector('.entrance-logo-wrap');
-  const logoImg = document.querySelector('.entrance-logo');
-  const flash = document.querySelector('.entrance-flash');
-  const title = document.querySelector('.entrance-title');
-  const divider = document.querySelector('.entrance-divider');
-  const fireCanvas = document.getElementById('entranceFireCanvas');
-  if (!overlay) return;
+  const entranceVideo = document.getElementById('entranceVideo');
+  if (!overlay || !entranceVideo) return;
 
   /* ---- Only show entrance once per browser session ---- */
   let alreadyShown = false;
@@ -281,8 +276,15 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     // sessionStorage blocked — entrance will show on each page in private mode
   }
 
-  /* ---- Safety net: always hide entrance after 6 seconds ---- */
-  const forceHide = () => {
+  document.body.style.overflow = 'hidden';
+
+  /* ---- Video setup: muted, no loop, plays inline ---- */
+  entranceVideo.muted = true;
+  entranceVideo.loop = false;
+  entranceVideo.playsInline = true;
+
+  /* ---- Hide entrance when video ends ---- */
+  const hideEntrance = () => {
     overlay.classList.add('fade-out');
     setTimeout(() => {
       overlay.style.display = 'none';
@@ -293,40 +295,22 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
           document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         });
       } catch (e) { /* ignore */ }
-    }, 700);
-  };
-
-  const hideEntrance = () => {
-    clearTimeout(window.__entranceTimer);
-    forceHide();
+    }, 800);
   };
 
   skipBtn.addEventListener('click', hideEntrance);
-  window.__entranceTimer = setTimeout(forceHide, 6000);
 
-  document.body.style.overflow = 'hidden';
+  entranceVideo.addEventListener('ended', hideEntrance);
 
-  /* ---- Background Video — subtle, artistic entrance ---- */
-  try {
-    const entranceVideo = document.getElementById('entranceVideo');
-    entranceVideo.muted = true;
-    entranceVideo.loop = false;
-    entranceVideo.playsInline = true;
-    entranceVideo.style.opacity = '0.8';
+  // Play video
+  entranceVideo.play().catch(e => {
+    // Autoplay blocked — hide entrance anyway after short delay
+    setTimeout(hideEntrance, 1000);
+  });
 
-    // Play video and sync entrance timing with it
-    entranceVideo.play().catch(e => {
-      // Autoplay blocked — still show entrance
-    });
-
-    // Hide entrance when video ends or after timeout
-    const videoDuration = entranceVideo.duration || 6;
-    const hideTime = Math.min(videoDuration * 1000, 7000);
-
-    window.__entranceTimer = setTimeout(forceHide, hideTime);
-  } catch (e) {
-    window.__entranceTimer = setTimeout(forceHide, 6000);
-  }
+  // Safety net: hide after 10 seconds max
+  setTimeout(hideEntrance, 10000);
+})();
 
   /* ---- Sequence ---- */
   setTimeout(() => {
