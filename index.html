@@ -9,13 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=8">
+<link rel="stylesheet" href="./assets/style.css?v=30">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 
 <div class="entrance-overlay" id="entranceOverlay">
   <video id="entranceVideo" src="./assets/entrance-video.mp4" autoplay playsinline webkit-playsinline muted preload="metadata"></video>
+  <div class="entrance-loader" id="entranceLoader" aria-hidden="true">
+    <img src="./assets/logo-home.png?v=2" alt="" class="loader-logo">
+    <div class="loader-word">Team Phoenix</div>
+    <div class="loader-bar"><span></span></div>
+  </div>
   <div class="entrance-skip" id="entranceSkip">Enter</div>
 </div>
 
@@ -26,37 +31,30 @@
 
 <nav>
   <div class="nav-inner">
-    <a href="index.html" class="brand" aria-label="Team Phoenix Home">
-      <img src="./assets/logo-home.png?v=2" alt="Team Phoenix logo" class="brand-img">
-      <div class="brand-title">TEAM <span class="crimson">PHOENIX</span></div>
-    </a>
 
-    <div class="nav-links" id="navLinks">
-      <a href="index.html">Home</a>
-      <a href="members.html">Meet the Team</a>
-      <a href="achievements.html">Achievements</a>
-      <a href="projects.html">Projects</a>
-      <a href="contact.html">Contact / Socials</a>
-    </div>
-
-    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+    <button class="menu-circle" id="menuCircle" aria-label="Open menu" aria-expanded="false" aria-controls="siteMenu">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
 
 <section class="hero page">
   <div class="hero-bg"></div>
-  <div class="hero-content reveal">
-    <div class="hero-badge">Rising from the ashes 🔥</div>
-    <h1>Team Phoenix</h1>
-    <p>Creative innovators building with precision, passion, and fire.</p>
-
     <div class="hero-visual reveal" style="--delay: 0.2s;">
       <div class="hero-glow"></div>
-      <img src="./assets/logo-home.png?v=2" alt="Team Phoenix emblem" class="hero-logo">
+      <div class="hero-logo-stage">
+        <div class="hero-logo-follow" id="heroLogoFollow">
+          <img src="./assets/logo-home.png?v=2" alt="" class="hero-logo" id="heroLogoImg" draggable="false">
+        </div>
+      </div>
     </div>
+  <div class="hero-content reveal">
+    <h1 class="reactive-title" aria-label="Team Phoenix">Team Phoenix</h1>
+    <p>Creative innovators building with precision, passion, and fire.</p>
+
 
     <div class="hero-actions reveal" style="--delay: 0.4s;">
-      <a href="members.html" class="btn btn-primary">Meet Our Members</a>
+      <a href="members.html" class="btn btn-primary" data-cursor="View">Meet Our Members</a>
       <a href="achievements.html" class="btn btn-outline">Our Achievements</a>
     </div>
   </div>
@@ -82,7 +80,7 @@
     <div class="story-grid reveal" style="--delay: 0.1s;">
       <div class="story-content">
         <h3 class="reveal" style="--delay: 0.2s;">Four friends, one spark.</h3>
-        <p class="reveal" style="--delay: 0.3s;">
+        <p class="reveal" style="--delay: 0.3s;" data-word-scrub>
           It began in a small institution where four engineering students refused to settle for ordinary. They called themselves Phoenix because they knew that no matter how many times they fell, they would always rise again — stronger, brighter, and unstoppable.
         </p>
         <blockquote class="reveal" style="--delay: 0.4s;">
@@ -106,7 +104,7 @@
       </div>
 
       <div class="story-visual reveal" style="--delay: 0.7s;">
-        <div class="story-image-wrap">
+        <div class="story-image-wrap" data-clip-reveal>
           <img src="./assets/kol.jpeg" alt="Team Phoenix founding moment" class="story-image">
           <div class="story-glow"></div>
         </div>
@@ -164,6 +162,6 @@
   </div>
 </footer>
 
-<script src="./assets/script.js?v=15"></script>
+<script src="./assets/script.js?v=30"></script>
 </body>
 </html>

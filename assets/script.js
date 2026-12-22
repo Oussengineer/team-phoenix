@@ -465,6 +465,15 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   // Show skip immediately so users on slow PCs can bypass lag
   showSkip();
 
+  // Loader intro: crimson logo plays first, then fades out to reveal the video
+  const loader = document.getElementById('entranceLoader');
+  if (loader) {
+    setTimeout(() => {
+      loader.classList.add('done');
+      setTimeout(() => loader.remove(), 700);
+    }, 1500);
+  }
+
   // Video setup (important for autoplay on mobile/desktop)
   entranceVideo.muted = true;
   entranceVideo.defaultMuted = true;
@@ -674,3 +683,563 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') nextPhoto();
   if (e.key === 'ArrowLeft') prevPhoto();
 });
+
+/* ------------------------------------------------------------------
+   REACTIVE GIANT TITLE (home) — letters glow, split RGB and warp
+   near the pointer, with damped follow (Programatorio-style)
+   ------------------------------------------------------------------ */
+(function() {
+  const title = document.querySelector('.hero h1.reactive-title');
+  if (!title) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const text = title.textContent.trim();
+  title.setAttribute('aria-label', text);
+  title.textContent = '';
+  const letters = [];
+  [...text].forEach(ch => {
+    const s = document.createElement('span');
+    if (ch === ' ') {
+      s.className = 'rt-letter rt-space';
+      s.innerHTML = '&nbsp;';
+    } else {
+      s.className = 'rt-letter';
+      s.textContent = ch;
+    }
+    s.setAttribute('aria-hidden', 'true');
+    title.appendChild(s);
+    letters.push({ el: s, glow: 0 });
+  });
+
+  const hero = document.querySelector('.hero') || title;
+  let mx = -9999, my = -9999, visible = true, raf = null, last = performance.now();
+
+  hero.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  hero.addEventListener('pointerleave', () => { mx = -9999; my = -9999; });
+
+  function frame(now) {
+    raf = null;
+    if (!visible) return;
+    const dt = Math.min(now - last, 50) / 1000;
+    last = now;
+    const R = Math.max(170, Math.min(340, window.innerWidth * 0.3));
+    const k = 1 - Math.exp(-10 * dt);
+    for (const L of letters) {
+      const r = L.el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = mx - cx, dy = my - cy;
+      const dist = Math.hypot(dx, dy);
+      const target = dist < R ? Math.pow(1 - dist / R, 2) : 0;
+      L.glow += (target - L.glow) * k;
+      const g = L.glow;
+      if (g > 0.004) {
+        const nx = dist > 0 ? dx / dist : 0, ny = dist > 0 ? dy / dist : 0;
+        L.el.style.transform = `translate3d(${(nx * 8 * g).toFixed(2)}px, ${(ny * 6 * g).toFixed(2)}px, 0) scale(${(1 + 0.12 * g).toFixed(4)}) rotate(${(nx * 3 * g).toFixed(2)}deg)`;
+        const split = 4 * g;
+        L.el.style.textShadow = `${(-split).toFixed(2)}px 0 0 rgba(255,45,85,${(0.85 * g).toFixed(3)}), ${split.toFixed(2)}px 0 0 rgba(80,210,255,${(0.75 * g).toFixed(3)}), 0 0 ${(30 * g).toFixed(1)}px rgba(220,38,38,${(0.9 * g).toFixed(3)})`;
+      } else if (L.el.style.transform) {
+        L.el.style.transform = '';
+        L.el.style.textShadow = '';
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }, { threshold: 0.05 }).observe(hero);
+
+  raf = requestAnimationFrame(frame);
+})();
+
+/* ------------------------------------------------------------------
+   CIRCULAR PAGE TRANSITION — crimson iris closes on the old page,
+   then opens from the centre on the new page (Programatorio-style)
+   ------------------------------------------------------------------ */
+(function() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const KEY = 'phoenixIrisEnter';
+  let iris = null, animating = false;
+
+  function ensureIris() {
+    if (!iris) {
+      iris = document.createElement('div');
+      iris.className = 'page-iris';
+      iris.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(iris);
+    }
+    return iris;
+  }
+  function maxR() { return Math.hypot(window.innerWidth, window.innerHeight) / 2 + 80; }
+  function setR(r) { ensureIris().style.setProperty('--iris-r', r.toFixed(1) + 'px'); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function animateR(from, to, dur, done) {
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      setR(from + (to - from) * easeInOutCubic(p));
+      if (p < 1) requestAnimationFrame(step);
+      else if (done) done();
+    }
+    requestAnimationFrame(step);
+  }
+  function cleanup() {
+    if (iris) { iris.remove(); iris = null; }
+    document.body.style.overflow = '';
+  }
+
+  // Arrival: open the iris on the new page
+  try {
+    if (sessionStorage.getItem(KEY) === '1') {
+      sessionStorage.removeItem(KEY);
+      animating = true;
+      setR(0);
+      document.body.style.overflow = 'hidden';
+      animateR(0, maxR(), 760, () => { animating = false; cleanup(); });
+      setTimeout(() => { if (animating) { animating = false; cleanup(); } }, 2500);
+    }
+  } catch (e) { /* ignore storage errors */ }
+
+  document.addEventListener('click', e => {
+    if (animating) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+
+    e.preventDefault();
+    animating = true;
+    try { sessionStorage.setItem(KEY, '1'); } catch (err) { /* ignore */ }
+    ensureIris();
+    document.body.style.overflow = 'hidden';
+    setR(maxR());
+    let navigated = false;
+    const go = () => { if (!navigated) { navigated = true; window.location.href = url.href; } };
+    animateR(maxR(), 0, 620, go);
+    setTimeout(go, 1800); // safety net if rAF stalls
+  });
+})();
+
+/* ------------------------------------------------------------------
+   CIRCLE MENU — click the circle to open the fullscreen page menu
+   ------------------------------------------------------------------ */
+(function() {
+  const btn = document.getElementById('menuCircle');
+  if (!btn || document.getElementById('siteMenu')) return;
+
+  const pages = [
+    ['index.html', 'Home'],
+    ['members.html', 'Meet the Team'],
+    ['achievements.html', 'Achievements'],
+    ['projects.html', 'Projects'],
+    ['contact.html', 'Contact / Socials']
+  ];
+  const current = window.location.pathname.split('/').pop() || 'index.html';
+
+  const menu = document.createElement('div'); // div, NOT nav: the header `nav { pointer-events:none }` rule must not apply here
+  menu.className = 'site-menu';
+  menu.id = 'siteMenu';
+  menu.setAttribute('role', 'navigation');
+  menu.setAttribute('aria-label', 'Main navigation');
+  menu.setAttribute('aria-hidden', 'true');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'site-menu-links';
+  pages.forEach(([href, label], i) => {
+    const a = document.createElement('a');
+    a.href = './' + href;
+    const s = document.createElement('span');
+    s.textContent = label;
+    const n = document.createElement('small');
+    n.textContent = String(i + 1).padStart(2, '0');
+    a.append(s, n);
+    if (href === current) {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'page');
+    }
+    wrap.appendChild(a);
+  });
+  menu.appendChild(wrap);
+  document.body.appendChild(menu);
+
+  let open = false;
+  function setOpen(v) {
+    open = v;
+    menu.classList.toggle('open', v);
+    menu.setAttribute('aria-hidden', String(!v));
+    btn.classList.toggle('open', v);
+    btn.setAttribute('aria-expanded', String(v));
+    btn.setAttribute('aria-label', v ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = v ? 'hidden' : '';
+    if (v) {
+      const first = menu.querySelector('a');
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
+  btn.addEventListener('click', () => setOpen(!open));
+  menu.addEventListener('click', e => {
+    if (e.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && open) {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+})();
+
+/* ------------------------------------------------------------------
+   SCROLL PROGRESS BAR + WORD SCRUB + CLIP REVEAL (home)
+   ------------------------------------------------------------------ */
+(function() {
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = document.createElement('div');
+  fill.className = 'scroll-progress-fill';
+  bar.appendChild(fill);
+  document.body.appendChild(bar);
+
+  const scrubBlocks = [...document.querySelectorAll('[data-word-scrub]')].map(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words.map(w => `<span class="word-scrub">${w}</span>`).join(' ');
+    const spans = [...el.querySelectorAll('.word-scrub')];
+    spans.forEach(s => { s.style.opacity = '0.18'; });
+    return { el, spans };
+  });
+
+  const clips = [...document.querySelectorAll('[data-clip-reveal]')];
+  clips.forEach(el => { el.style.clipPath = 'circle(0% at 50% 50%)'; });
+
+  function update() {
+    const max = document.scrollingElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    fill.style.transform = `scaleX(${p})`;
+
+    for (const { el, spans } of scrubBlocks) {
+      const r = el.getBoundingClientRect();
+      const prog = Math.max(0, Math.min(1, (window.innerHeight * 0.85 - r.top) / (window.innerHeight * 0.45)));
+      const lit = Math.floor(prog * spans.length);
+      spans.forEach((s, i) => { s.style.opacity = i < lit ? '1' : '0.18'; });
+    }
+    for (const el of clips) {
+      const r = el.getBoundingClientRect();
+      const prog = Math.max(0, Math.min(1, (window.innerHeight * 0.9 - r.top) / (window.innerHeight * 0.55)));
+      el.style.clipPath = `circle(${(prog * 75).toFixed(1)}% at 50% 50%)`;
+    }
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(() => { update(); ticking = false; });
+    }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ------------------------------------------------------------------
+   CUSTOM CURSOR — lagged dot that squishes with velocity and
+   grows (with label) over interactive / [data-cursor] elements.
+   Fine pointers only; native cursor hidden via body class.
+   ------------------------------------------------------------------ */
+(function() {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.body.classList.add('has-custom-cursor');
+  const cur = document.createElement('div');
+  cur.className = 'cursor';
+  cur.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'cursor-label';
+  cur.appendChild(label);
+  document.body.appendChild(cur);
+
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let x = mx, y = my;
+  let shown = false;
+
+  window.addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY; shown = true;
+  }, { passive: true });
+
+  document.addEventListener('pointerover', e => {
+    const labeled = e.target.closest && e.target.closest('[data-cursor]');
+    const inter = e.target.closest && e.target.closest('a, button, [role="button"], input, textarea, select, label, .member-card, .mural-node');
+    cur.classList.toggle('is-label', !!labeled);
+    cur.classList.toggle('is-hover', !labeled && !!inter);
+    label.textContent = labeled ? labeled.getAttribute('data-cursor') : '';
+  });
+
+  function frame() {
+    const px = x, py = y;
+    x += (mx - x) * 0.22;
+    y += (my - y) * 0.22;
+    const sp = Math.hypot(x - px, y - py);
+    const sx = 1 + Math.min(sp * 0.04, 0.55);
+    const sy = 1 / Math.sqrt(sx);
+    cur.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    cur.style.opacity = shown ? '1' : '0';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ------------------------------------------------------------------
+   LIVING PHOENIX LOGO (home hero) — the head pivots toward the
+   cursor and press-and-hold squashes it (springy release).
+   Dissolution into background particles: see PARTICLE FIELD below.
+   ------------------------------------------------------------------ */
+(function() {
+  const wrap = document.getElementById('heroLogoFollow');
+  const img = document.getElementById('heroLogoImg');
+  const hero = document.querySelector('.hero');
+  if (!wrap || !img || !hero) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  let mx = -9999, my = -9999, pressing = false, visible = true;
+  let rot = 0, tx = 0, ty = 0, sc = 1, scV = 0;
+  hero.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  hero.addEventListener('pointerleave', () => { mx = -9999; my = -9999; pressing = false; });
+  wrap.addEventListener('pointerdown', () => { pressing = true; });
+  window.addEventListener('pointerup', () => { pressing = false; });
+
+  let raf = null, last = performance.now();
+  function frame(now) {
+    raf = null;
+    if (!visible) return;
+    const dt = Math.min(now - last, 50) / 1000;
+    last = now;
+
+    // Head follow (pivot at 50% / 38% of the logo)
+    const r = wrap.getBoundingClientRect();
+    const hx = r.left + r.width / 2, hy = r.top + r.height * 0.38;
+    let tRot = 0, tX = 0, tY = 0;
+    if (!reduced && mx > -9000) {
+      const dx = mx - hx, dy = my - hy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const influence = Math.max(0, 1 - dist / (Math.max(window.innerWidth, window.innerHeight) * 0.75));
+      tRot = clamp(dx * 0.02 * influence + (dx / dist) * 6 * influence, -9, 9);
+      tX = clamp(dx * 0.03 * influence, -12, 12);
+      tY = clamp(dy * 0.025 * influence, -9, 9);
+    }
+    const k = reduced ? 1 : 1 - Math.exp(-8 * dt);
+    rot += (tRot - rot) * k;
+    tx += (tX - tx) * k;
+    ty += (tY - ty) * k;
+
+    // Squash spring while pressed (overshoots back on release)
+    const targetScale = pressing ? 0.9 : 1;
+    scV += (targetScale - sc) * 260 * dt;
+    scV *= Math.exp(-9 * dt);
+    sc += scV * dt;
+
+    wrap.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }, { threshold: 0.02 }).observe(hero);
+
+  raf = requestAnimationFrame(frame);
+})();
+
+/* ------------------------------------------------------------------
+   PARTICLE FIELD (whole-page background) — ambient embers that
+   drift and lean toward the cursor, plus the logo's own points:
+   on scroll the logo dissolves into points that detach, stay in
+   the background and roam the page following the cursor; they
+   reform into the logo when scrolling back up.
+   ------------------------------------------------------------------ */
+(function() {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'particleField';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const hero = document.querySelector('.hero');
+  const img = document.getElementById('heroLogoImg');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const clamp01 = v => clamp(v, 0, 1);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, dpr = 1;
+  let mx = -9999, my = -9999;
+  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+
+  // Ambient embers
+  const COLORS = ['220,38,38', '245,158,11', '255,255,255', '239,68,68'];
+  const ambient = [];
+  function seedAmbient() {
+    ambient.length = 0;
+    const n = Math.round(clamp((W * H) / 11000, 60, 170));
+    for (let i = 0; i < n; i++) {
+      ambient.push({
+        x: Math.random() * W, y: Math.random() * H,
+        s: 0.8 + Math.random() * 1.7,
+        c: COLORS[i % COLORS.length],
+        ph: Math.random() * 6.2832,
+        sp: 0.2 + Math.random() * 0.5
+      });
+    }
+  }
+
+  // Logo points sampled from the emblem pixels
+  let logoPts = [];
+  function buildLogo() {
+    if (!img || !img.naturalWidth) return;
+    const w = img.clientWidth, h = img.clientHeight;
+    if (!w || !h) return;
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const o = off.getContext('2d');
+    o.drawImage(img, 0, 0, w, h);
+    let data;
+    try { data = o.getImageData(0, 0, w, h).data; } catch (e) { return; }
+    logoPts = [];
+    const step = Math.max(4, Math.round(w / 100));
+    const cx = w / 2, cy = h * 0.38;
+    for (let yy = 0; yy < h; yy += step) {
+      for (let xx = 0; xx < w; xx += step) {
+        const i = (yy * w + xx) * 4;
+        if (data[i + 3] > 24) {
+          const dx = xx - cx, dy = yy - cy;
+          const d = Math.hypot(dx, dy) || 1;
+          logoPts.push({
+            sx: xx, sy: yy,
+            r: data[i], g: data[i + 1], b: data[i + 2],
+            th: Math.random(),
+            ivx: (dx / d) * (14 + Math.random() * 36),
+            ivy: (dy / d) * (10 + Math.random() * 30) - 14,
+            s: 1 + Math.random() * 1.8,
+            active: false, fx: 0, fy: 0, cvx: 0, cvy: 0
+          });
+        }
+      }
+    }
+  }
+  if (img) {
+    if (img.complete && img.naturalWidth) buildLogo();
+    else img.addEventListener('load', buildLogo, { once: true });
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    seedAmbient();
+  }
+  resize();
+  let resizeT;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => { resize(); buildLogo(); }, 160);
+  });
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(now - last, 50) / 1000;
+    last = now;
+    const t = now / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Ambient embers: drift, twinkle, lean toward the cursor
+    for (const a of ambient) {
+      let x = a.x + Math.sin(t * a.sp + a.ph) * 12;
+      let y = a.y + Math.cos(t * a.sp * 0.8 + a.ph) * 9;
+      if (!reduced && mx > -9000) {
+        const dx = mx - x, dy = my - y;
+        const d = Math.hypot(dx, dy) || 1;
+        const att = Math.max(0, 1 - d / 240);
+        x += (dx / d) * att * 16;
+        y += (dy / d) * att * 16;
+      }
+      ctx.globalAlpha = (0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.3 + a.ph * 2))).toFixed(3);
+      ctx.fillStyle = `rgb(${a.c})`;
+      ctx.beginPath();
+      ctx.arc(x, y, a.s, 0, 6.2832);
+      ctx.fill();
+    }
+
+    // Logo points: dissolve on scroll, roam the background, reform on the way back
+    if (hero && img) {
+      const p = clamp01(window.scrollY / ((hero.offsetHeight || 1) * 0.55));
+      img.style.opacity = String(Math.max(0, 1 - p * 1.6));
+      const r = img.getBoundingClientRect();
+      for (const pt of logoPts) {
+        const homeX = r.left + pt.sx, homeY = r.top + pt.sy;
+        if (!pt.active && p > pt.th) {
+          pt.active = true;
+          pt.fx = homeX; pt.fy = homeY;
+          pt.cvx = pt.ivx; pt.cvy = pt.ivy;
+        }
+        if (pt.active) {
+          if (p <= pt.th) {
+            // Reform back into the logo
+            const kf = 1 - Math.exp(-7 * dt);
+            pt.fx += (homeX - pt.fx) * kf;
+            pt.fy += (homeY - pt.fy) * kf;
+            pt.cvx = 0; pt.cvy = 0;
+            if (Math.hypot(homeX - pt.fx, homeY - pt.fy) < 1.2 && p < 0.02) pt.active = false;
+            ctx.globalAlpha = 0.9;
+          } else {
+            // Free flight in the background, attracted to the cursor
+            if (!reduced && mx > -9000) {
+              const dx = mx - pt.fx, dy = my - pt.fy;
+              const d = Math.hypot(dx, dy) || 1;
+              const att = clamp01(1 - d / 700);
+              const near = clamp01(1 - d / 240);
+              const acc = 120 * att + 620 * near * near;
+              pt.cvx += (dx / d) * acc * dt;
+              pt.cvy += (dy / d) * acc * dt;
+            }
+            pt.cvy -= 10 * dt; // gentle buoyancy
+            const damp = Math.exp(-0.7 * dt);
+            pt.cvx *= damp; pt.cvy *= damp;
+            pt.fx += pt.cvx * dt;
+            pt.fy += pt.cvy * dt;
+            if (pt.fx < 4) { pt.fx = 4; pt.cvx *= -0.5; }
+            if (pt.fx > W - 4) { pt.fx = W - 4; pt.cvx *= -0.5; }
+            if (pt.fy < 4) { pt.fy = 4; pt.cvy *= -0.5; }
+            if (pt.fy > H - 4) { pt.fy = H - 4; pt.cvy *= -0.5; }
+            ctx.globalAlpha = (clamp01((p - pt.th) * 5) * 0.95).toFixed(3);
+          }
+          ctx.fillStyle = `rgb(${pt.r},${pt.g},${pt.b})`;
+          ctx.beginPath();
+          ctx.arc(pt.fx, pt.fy, pt.s, 0, 6.2832);
+          ctx.fill();
+        } else if (p > 0.01) {
+          // Not yet detached: speckle over the fading logo
+          ctx.globalAlpha = (clamp01(p * 2.5) * 0.9).toFixed(3);
+          ctx.fillStyle = `rgb(${pt.r},${pt.g},${pt.b})`;
+          ctx.beginPath();
+          ctx.arc(homeX, homeY, pt.s, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
