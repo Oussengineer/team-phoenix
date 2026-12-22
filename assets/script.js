@@ -204,18 +204,17 @@ document.addEventListener('keydown', (e) => {
   if (!mural) return;
   const nodes = [...mural.querySelectorAll('.mural-node')];
   const lineCanvas = document.getElementById('muralLine');
-  const toggleBtn = document.getElementById('muralToggle');
   if (!nodes.length || !lineCanvas) return;
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     mural.classList.add('no-motion');
-    if (toggleBtn) toggleBtn.hidden = true;
+    if (mural.parentElement) mural.parentElement.style.height = 'auto';
     return;
   }
 
   const ctx = lineCanvas.getContext('2d');
   const LOOP = 4200;        // world units per full loop
-  const SPEED = 360;        // world units per second
+  const SPEED = 220;        // gentle base loop (world units/s); scrolling adds to / reverses this
   const FOCAL = 950;        // z at which a node renders at scale 1
   const items = nodes.map((el, i) => ({
     el,
@@ -228,6 +227,9 @@ document.addEventListener('keydown', (e) => {
   let W = 0, H = 0, cam = 0, last = performance.now();
   let running = true, onScreen = true, raf = null;
   let swayX = 0, swayY = 0, swayTX = 0, swayTY = 0;
+  // Scroll-driven zoom: scroll down pushes the camera forward (speed up),
+  // scroll up pulls it back (rewind). Impulse decays smoothly after scrolling stops.
+  let lastScrollY = window.scrollY, scrollImpulse = 0;
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -246,7 +248,15 @@ document.addEventListener('keydown', (e) => {
     if (!running || !onScreen) return;
     const dt = Math.min(now - last, 50) / 1000;
     last = now;
-    cam += SPEED * dt;
+
+    // Scroll velocity -> camera velocity (down = faster zoom, up = rewind)
+    const dy = window.scrollY - lastScrollY;
+    lastScrollY = window.scrollY;
+    if (dy) scrollImpulse = Math.max(-900, Math.min(900, scrollImpulse + dy * 3));
+    const advance = Math.max(-45, Math.min(45, SPEED * dt + scrollImpulse));
+    cam += advance;
+    scrollImpulse *= Math.exp(-1.8 * dt);
+    if (Math.abs(scrollImpulse) < 0.5) scrollImpulse = 0;
 
     // Damped pointer sway (frame-rate independent), like Paradiso's damped follow
     const k = 1 - Math.exp(-3 * dt);
@@ -260,18 +270,18 @@ document.addEventListener('keydown', (e) => {
 
     for (const it of items) {
       it.z = (((it.z0 - cam) % LOOP) + LOOP) % LOOP;
-      const scale = Math.min(FOCAL / Math.max(it.z, 1), 3.2);
+      const scale = Math.min(FOCAL / Math.max(it.z, 1), 2.4);
       it.sx = cx + it.x * scale;
       it.sy = cy + it.y * scale;
       const fadeFar = clamp01((LOOP - it.z) / (LOOP * 0.16));
-      const fadeNear = clamp01((it.z - 60) / 500);
+      const fadeNear = clamp01((it.z - 260) / 520);
       it.op = Math.min(fadeFar, fadeNear);
       it.el.style.transform = `translate3d(${it.sx}px, ${it.sy}px, 0) translate(-50%, -50%) scale(${scale})`;
       it.el.style.opacity = it.op.toFixed(3);
       it.el.style.zIndex = String(10 + Math.round(((LOOP - it.z) / LOOP) * 80));
       it.el.style.pointerEvents = (it.op > 0.65 && it.z > 500) ? 'auto' : 'none';
       if (it.z < 650) {
-        it.el.style.filter = `blur(${((650 - it.z) / 650 * 5).toFixed(1)}px)`;
+        it.el.style.filter = `blur(${((650 - it.z) / 650 * 12).toFixed(1)}px)`;
       } else if (it.el.style.filter) {
         it.el.style.filter = '';
       }
@@ -306,6 +316,8 @@ document.addEventListener('keydown', (e) => {
   function start() {
     if (raf || !running || !onScreen) return;
     last = performance.now();
+    lastScrollY = window.scrollY; // avoid a scroll-impulse spike when re-entering the screen
+    scrollImpulse = 0;
     raf = requestAnimationFrame(frame);
   }
   function stop() {
@@ -321,15 +333,6 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop(); else { last = performance.now(); start(); }
   });
-
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      running = !running;
-      toggleBtn.textContent = running ? 'Pause motion' : 'Play motion';
-      toggleBtn.setAttribute('aria-pressed', String(!running));
-      if (running) start(); else stop();
-    });
-  }
 
   mural.addEventListener('pointermove', e => {
     const r = mural.getBoundingClientRect();

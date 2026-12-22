@@ -33,6 +33,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  overflow-x: clip; /* clip (unlike hidden) does not break position:sticky - needed by the team mural track */
 }
 
 body {
@@ -42,6 +43,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -911,9 +913,13 @@ nav.scrolled {
    ======================================================================== */
 
 /* --- Team mural: repetitive zoom fly-through (Paradiso-style) --- */
+/* Tall track pins the mural (sticky) while the user scrolls through it:
+   scroll down speeds the zoom up, scroll up rewinds it (see script.js). */
+.mural-track { height: 340vh; }
 .team-mural {
-  position: relative;
-  height: min(94svh, 920px);
+  position: sticky;
+  top: 0;
+  height: 100svh;
   min-height: 560px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
@@ -986,8 +992,22 @@ nav.scrolled {
   padding: 1rem clamp(1.25rem, 5vw, 4rem) 1.3rem;
   pointer-events: none;
 }
-.mural-hud-hint { color: var(--text-muted); font-size: 0.78rem; letter-spacing: 0.4px; text-transform: uppercase; }
+.mural-hud-hint { color: var(--text-muted); font-size: 0.78rem; letter-spacing: 0.4px; text-transform: uppercase; flex: 1 1 auto; min-width: 0; }
+.mural-speed {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 0.72rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--amber);
+  border: 1px solid var(--border-bright);
+  background: rgba(15, 15, 18, 0.85);
+  padding: 0.55rem 1rem; border-radius: 50px;
+  min-width: 8.5rem; text-align: center; white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.mural-speed.is-rewind { color: var(--text); border-color: var(--crimson); background: var(--crimson-deep); }
 .mural-toggle {
+  flex: 0 0 auto;
   pointer-events: auto;
   font-family: var(--font-display);
   font-size: 0.72rem; font-weight: 700;
@@ -1003,6 +1023,7 @@ nav.scrolled {
 
 /* Reduced motion / no-JS fallback: static readable layout */
 .team-mural.no-motion {
+  position: relative;
   height: auto; min-height: 0;
   display: flex; flex-direction: column; align-items: center;
   padding: 6.5rem 1.25rem 3.5rem; gap: 2.2rem;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=9">
+<link rel="stylesheet" href="./assets/style.css?v=13">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -43,13 +43,15 @@
   </div>
 </nav>
 
-<!-- Team mural: looping zoom fly-through (photo + name + role + bio per member) -->
+<!-- Team mural ONLY: looping zoom fly-through (photo + name + role + bio per member).
+     The tall .mural-track pins the mural while scrolling: scroll down = zoom speeds up, scroll up = rewind. -->
+<div class="mural-track">
 <section class="team-mural" id="teamMural" aria-label="Team Phoenix members flying toward the camera, in a loop">
   <div class="mural-ghost" aria-hidden="true">PHOENIX</div>
   <canvas class="mural-line" id="muralLine" aria-hidden="true"></canvas>
 
   <div class="mural-head">
-    <div class="kicker">Meet the Team — in motion</div>
+    <div class="kicker">Meet the Team</div>
     <h1>The Faces<br>Behind the Flame</h1>
     <p>Four friends, one spark — flying past you, again and again.</p>
   </div>
@@ -90,92 +92,9 @@
     </div>
   </article>
 
-  <div class="mural-hud">
-    <span class="mural-hud-hint">Looping zoom — click a member to open the profile</span>
-    <button type="button" class="mural-toggle" id="muralToggle" aria-pressed="false">Pause motion</button>
-  </div>
 </section>
 
-<section class="section page">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="kicker">Meet the Team</div>
-      <div class="divider"></div>
-      <h2>Let me introduce<br>the team</h2>
-      <p>The faces behind the flame — each member brings their own spark to Team Phoenix.</p>
-    </div>
-
-    <div class="members-group reveal" style="--delay: 0.1s;">
-      <div class="group-card">
-        <div class="group-img-wrap">
-          <img src="./assets/kol.jpeg" alt="Team Phoenix full group photo">
-          <div class="group-glow"></div>
-        </div>
-        <div class="group-text">
-          <h3>Team Phoenix</h3>
-          <p>United by one spark, driven by one vision — together we burn brighter and rise higher.</p>
-          <a href="achievements.html" class="btn btn-outline" style="padding:0.8rem 1.5rem; font-size:0.85rem;">View Achievements</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-header reveal" style="--delay: 0.2s; margin-top: -2rem;">
-      <div class="kicker">Our Members</div>
-      <div class="divider"></div>
-      <h2>The Faces<br>Behind the Flame</h2>
-    </div>
-
-    <div class="members-grid">
-      <!-- OUSSEMA KORKAD - Team Leader (Top) -->
-      <article class="member-card reveal" data-member="ena" style="--delay: 0.1s;">
-        <div class="member-photo">
-          <img src="./assets/ena.jpeg" alt="Oussema Korkad">
-        </div>
-        <div class="member-info">
-          <span class="member-role">Team Leader</span>
-          <h3 class="member-name">Oussema Korkad</h3>
-          <p class="member-bio">Leads the flame — guides Team Phoenix with vision, precision, and unshakable direction.</p>
-        </div>
-      </article>
-
-      <!-- FATMA ZAHRA HADOUAJ -->
-      <article class="member-card reveal" data-member="fatma" style="--delay: 0.2s;">
-        <div class="member-photo">
-          <img src="./assets/fatma.jpeg" alt="Fatma Zahra Hadouaj">
-        </div>
-        <div class="member-info">
-          <span class="member-role">Designer & Artistic</span>
-          <h3 class="member-name">Fatma Zahra Hadouaj</h3>
-          <p class="member-bio">Gives shape to the fire — artistic direction, design, and the visual soul of every project.</p>
-        </div>
-      </article>
-
-      <!-- AHMED AZIZ AOUANI -->
-      <article class="member-card reveal" data-member="aziz" style="--delay: 0.3s;">
-        <div class="member-photo">
-          <img src="./assets/aziz.jpeg" alt="Ahmed Aziz Aouani">
-        </div>
-        <div class="member-info">
-          <span class="member-role">Logistic & Materiel</span>
-          <h3 class="member-name">Ahmed Aziz Aouani</h3>
-          <p class="member-bio">Keeps the engine running — handles logistics, equipment, and every material detail behind the scenes.</p>
-        </div>
-      </article>
-
-      <!-- YASMINE BEN AHMED -->
-      <article class="member-card reveal" data-member="yasmine" style="--delay: 0.4s;">
-        <div class="member-photo">
-          <img src="./assets/yasmine.jpeg" alt="Yasmine Ben Ahmed">
-        </div>
-        <div class="member-info">
-          <span class="member-role">Star Animator</span>
-          <h3 class="member-name">Yasmine Ben Ahmed</h3>
-          <p class="member-bio">The spark that moves the group — energy, motion, and the life that animates Team Phoenix.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
+</div><!-- /.mural-track -->
 
 <!-- Member Modal -->
 <div class="modal" id="memberModal">
@@ -249,6 +168,6 @@
   </div>
 </footer>
 
-<script src="./assets/script.js?v=9"></script>
+<script src="./assets/script.js?v=13"></script>
 </body>
 </html>
