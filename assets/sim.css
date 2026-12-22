@@ -1,0 +1,181 @@
+/* ========================================================================
+   FLY PHOENIX — PicaSim-style RC simulator (rebuilt from zero)
+   Pilot-station camera, zoom picture-in-picture, twin virtual sticks.
+   ======================================================================== */
+.sim-wrap { max-width: 1240px; }
+
+/* ---- model / scenery pickers ---- */
+.sim-pick-row { margin-bottom: 1.1rem; }
+.sim-pick-title {
+  font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 0.5rem;
+}
+.sim-models { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; }
+.sim-model-card {
+  text-align: left; padding: 0.55rem; cursor: pointer; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 0.2rem; transition: all var(--transition);
+}
+.sim-model-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.sim-model-card.selected { border-color: var(--crimson); box-shadow: 0 0 22px var(--crimson-glow); }
+.sim-model-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; background: var(--surface-elev); }
+.sim-model-name { font-family: var(--font-display); font-weight: 800; font-size: 0.88rem; line-height: 1.15; }
+.sim-model-sub { font-size: 0.62rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--crimson); }
+.sim-model-spec { font-size: 0.68rem; color: var(--text-muted); font-weight: 300; }
+
+.sim-places { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.sim-place-chip {
+  font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.5rem 1.05rem; transition: all var(--transition);
+}
+.sim-place-chip:hover { color: var(--text); border-color: var(--border-bright); }
+.sim-place-chip.selected { color: #fff; background: var(--crimson); border-color: var(--crimson); }
+
+/* ---- stage ---- */
+.sim-stage {
+  position: relative; border: 1px solid var(--border-bright); border-radius: var(--radius-lg);
+  overflow: hidden; background: #000; aspect-ratio: 16 / 9; max-height: 78vh;
+  box-shadow: 0 45px 90px -25px rgba(0, 0, 0, 0.65), 0 0 50px var(--crimson-soft);
+  user-select: none; -webkit-user-select: none;
+}
+#simCanvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; background: #000; }
+
+/* PicaSim-style telemetry: plain yellow text, top centre */
+.sim-hud {
+  position: absolute; top: 0.55rem; left: 50%; transform: translateX(-50%); z-index: 8;
+  font-family: "Courier New", ui-monospace, monospace; font-weight: 700;
+  font-size: clamp(0.8rem, 1.9vw, 1.15rem); color: #f2d20f; white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.75); pointer-events: none; letter-spacing: 0.5px;
+}
+.sim-hud b { font-weight: 700; }
+.sim-stall {
+  position: absolute; top: 2.4rem; left: 50%; transform: translateX(-50%); z-index: 8; display: none;
+  font-family: var(--font-display); font-size: 0.68rem; font-weight: 800; letter-spacing: 2px; color: #fff;
+  background: rgba(220, 38, 38, 0.92); border-radius: 999px; padding: 0.35rem 0.9rem; pointer-events: none;
+  animation: simStallBlink 0.45s steps(2, start) infinite;
+}
+.sim-stall.show { display: block; }
+@keyframes simStallBlink { to { visibility: hidden; } }
+
+/* zoom picture-in-picture frame (top-left, like PicaSim) */
+.sim-pip-frame {
+  position: absolute; top: 12px; left: 12px; width: 27%; height: 30%; z-index: 5;
+  border: 1px solid rgba(255,255,255,0.35); border-radius: 6px; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+}
+.sim-pip-frame::after {
+  content: "ZOOM"; position: absolute; right: 6px; bottom: 4px;
+  font-family: var(--font-display); font-size: 0.55rem; font-weight: 800; letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.75); text-shadow: 0 1px 2px #000;
+}
+.sim-pip-frame.hidden { display: none; }
+
+/* circular pause button, top-right (like PicaSim) */
+.sim-pause-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 9; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.75); background: rgba(10,10,14,0.45); color: #fff;
+  font-size: 1rem; cursor: pointer; backdrop-filter: blur(4px); transition: all var(--transition);
+}
+.sim-pause-btn:hover { background: rgba(220,38,38,0.75); border-color: #fff; }
+
+/* twin virtual transmitter sticks (Mode 2) */
+.sim-stick {
+  position: absolute; bottom: 16px; z-index: 7; width: 148px; height: 148px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.4); background: radial-gradient(circle, rgba(255,255,255,0.05), rgba(0,0,0,0.18) 75%);
+  touch-action: none; cursor: pointer;
+}
+.sim-stick.left { left: 18px; }
+.sim-stick.right { right: 18px; }
+.sim-stick::before, .sim-stick::after {
+  content: ""; position: absolute; background: rgba(255,255,255,0.4); pointer-events: none;
+}
+.sim-stick::before { left: 50%; top: 8%; width: 1.5px; height: 84%; transform: translateX(-50%); }
+.sim-stick::after { top: 50%; left: 8%; height: 1.5px; width: 84%; transform: translateY(-50%); }
+.sim-stick-knob {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; border-radius: 5px;
+  background: rgba(255,255,255,0.88); box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.sim-stick-label {
+  position: absolute; bottom: -1.35rem; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--font-display); font-size: 0.58rem; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: rgba(255,255,255,0.75); text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+.sim-stick-wrap { position: absolute; bottom: 2.6rem; z-index: 7; }
+.sim-stick-wrap.left { left: 18px; }
+.sim-stick-wrap.right { right: 18px; }
+.sim-stick-wrap .sim-stick { position: relative; bottom: auto; left: auto; right: auto; }
+
+/* start / crash / pause overlay panel */
+.sim-overlay {
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  background: transparent; padding: 1rem; pointer-events: none;
+}
+.sim-overlay.hidden { display: none; }
+.sim-panel {
+  pointer-events: auto;
+  background: rgba(10, 11, 16, 0.88); border: 1px solid var(--border-bright); border-radius: 18px;
+  padding: 1.5rem 1.7rem; max-width: 480px; width: 100%; text-align: center;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+}
+.sim-panel-kicker { font-size: 0.62rem; font-weight: 800; letter-spacing: 2.5px; color: var(--crimson); text-transform: uppercase; }
+.sim-panel h3 { font-family: var(--font-display); font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 800; margin: 0.35rem 0 0.5rem; }
+.sim-panel p { color: var(--text-dim); font-weight: 300; font-size: 0.92rem; line-height: 1.55; }
+.sim-panel-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 1rem 0 0.4rem;
+}
+.sim-panel-stats div { background: var(--surface-elev); border-radius: 12px; padding: 0.6rem 0.3rem; }
+.sim-panel-stats span { display: block; font-size: 0.56rem; letter-spacing: 1.2px; color: var(--text-muted); text-transform: uppercase; }
+.sim-panel-stats strong { font-family: var(--font-display); color: #f2d20f; font-size: 1rem; }
+.sim-panel .btn { margin-top: 1rem; }
+
+/* control bar under the stage */
+.sim-bar {
+  display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
+  padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border);
+  border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.sim-bar .btn { padding: 0.5rem 1rem; font-size: 0.78rem; }
+.sim-bar-btn.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+.sim-wind {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-family: var(--font-display); font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim);
+}
+.sim-wind input[type="range"] { width: 105px; accent-color: var(--crimson); }
+.sim-wind strong { color: #fff; min-width: 3.4rem; }
+.sim-wind select {
+  background: var(--surface-elev); color: var(--text); border: 1px solid var(--border-bright);
+  border-radius: 999px; padding: 0.45rem 0.7rem; font-family: var(--font-display); font-size: 0.72rem; font-weight: 700;
+}
+.sim-lift {
+  font-family: var(--font-display); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.8px;
+  border-radius: 999px; padding: 0.4rem 0.85rem; border: 1px solid var(--border-bright); color: var(--text-muted);
+}
+.sim-lift.up { color: #4ade80; border-color: rgba(74,222,128,0.5); }
+.sim-lift.down { color: #f87171; border-color: rgba(248,113,113,0.5); }
+.sim-keys { margin-left: auto; color: var(--text-muted); font-size: 0.76rem; font-weight: 300; }
+.sim-status { font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-display); letter-spacing: 0.4px; }
+
+/* help cards */
+.sim-help { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
+.sim-help-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
+.sim-help-card h4 { font-family: var(--font-display); margin-bottom: 0.5rem; }
+.sim-help-card p { color: var(--text-dim); font-size: 0.92rem; font-weight: 300; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .sim-models { grid-template-columns: repeat(3, 1fr); }
+  .sim-help { grid-template-columns: 1fr; }
+  .sim-keys { display: none; }
+}
+@media (max-width: 640px) {
+  .sim-stage { aspect-ratio: 4 / 3; max-height: none; }
+  .sim-stick { width: 112px; height: 112px; }
+  .sim-stick-knob { width: 22px; height: 22px; }
+  .sim-stick-wrap { bottom: 2.2rem; }
+  .sim-stick-wrap.left { left: 10px; }
+  .sim-stick-wrap.right { right: 10px; }
+  .sim-models { grid-template-columns: repeat(2, 1fr); }
+  .sim-hud { font-size: 0.72rem; }
+}
