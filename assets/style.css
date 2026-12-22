@@ -909,6 +909,122 @@ nav.scrolled {
 /* ========================================================================
    MEMBERS
    ======================================================================== */
+
+/* --- Team mural: repetitive zoom fly-through (Paradiso-style) --- */
+.team-mural {
+  position: relative;
+  height: min(94svh, 920px);
+  min-height: 560px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 55%, var(--crimson-soft), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 78% 20%, rgba(245, 158, 11, 0.07), transparent 70%),
+    var(--bg);
+  touch-action: pan-y;
+}
+.mural-ghost {
+  position: absolute; top: 54%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(5rem, 21vw, 19rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
+  pointer-events: none; user-select: none;
+}
+.mural-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mural-head {
+  position: absolute; top: 0; left: 0; z-index: 500;
+  padding: 6.5rem 0 0 clamp(1.25rem, 5vw, 4rem);
+  pointer-events: none; max-width: 560px;
+}
+.mural-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.5vw, 3.6rem);
+  font-weight: 800; line-height: 1.02; letter-spacing: -1px;
+  margin: 0.7rem 0 0.6rem;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+}
+.mural-head p { color: var(--text-dim); font-weight: 300; font-size: clamp(0.92rem, 1.6vw, 1.05rem); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9); }
+.mural-node {
+  position: absolute; top: 0; left: 0;
+  width: clamp(200px, 26vw, 270px);
+  cursor: pointer;
+  will-change: transform, opacity;
+  outline: none;
+}
+.mural-node:focus-visible { outline: 2px solid var(--crimson); outline-offset: 6px; border-radius: 18px; }
+.mural-photo {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-bright);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.8), 0 0 34px var(--crimson-soft);
+  background: var(--surface);
+}
+.mural-photo img { width: 100%; height: 100%; object-fit: cover; }
+.mural-caption { padding: 0.85rem 0.15rem 0; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95), 0 1px 4px rgba(0, 0, 0, 0.9); }
+.mural-role {
+  font-family: var(--font-display);
+  font-size: 0.66rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--crimson);
+}
+.mural-caption h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  font-weight: 800; line-height: 1.12;
+  margin: 0.3rem 0 0.35rem;
+}
+.mural-caption p { color: var(--text-dim); font-size: 0.85rem; font-weight: 300; line-height: 1.5; max-width: 30ch; }
+.mural-hud {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem clamp(1.25rem, 5vw, 4rem) 1.3rem;
+  pointer-events: none;
+}
+.mural-hud-hint { color: var(--text-muted); font-size: 0.78rem; letter-spacing: 0.4px; text-transform: uppercase; }
+.mural-toggle {
+  pointer-events: auto;
+  font-family: var(--font-display);
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text-dim);
+  background: rgba(15, 15, 18, 0.85);
+  border: 1px solid var(--border-bright);
+  padding: 0.6rem 1.15rem; border-radius: 50px;
+  cursor: pointer; transition: all var(--transition);
+  backdrop-filter: blur(8px);
+}
+.mural-toggle:hover { border-color: var(--crimson); color: var(--crimson); box-shadow: 0 0 18px var(--crimson-glow); }
+
+/* Reduced motion / no-JS fallback: static readable layout */
+.team-mural.no-motion {
+  height: auto; min-height: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6.5rem 1.25rem 3.5rem; gap: 2.2rem;
+}
+.team-mural.no-motion .mural-ghost,
+.team-mural.no-motion .mural-line { display: none; }
+.team-mural.no-motion .mural-head { position: relative; padding: 0; text-align: center; }
+.team-mural.no-motion .mural-node {
+  position: relative; transform: none !important; opacity: 1 !important;
+  filter: none !important; pointer-events: auto !important;
+  width: min(300px, 82vw);
+}
+.team-mural.no-motion .mural-hud { position: relative; padding: 0; justify-content: center; }
+
+@media (max-width: 640px) {
+  .team-mural { height: 88svh; min-height: 520px; }
+  .mural-node { width: clamp(185px, 52vw, 230px); }
+  .mural-caption p { font-size: 0.78rem; }
+  .mural-hud-hint { display: none; }
+  .mural-hud { justify-content: center; }
+}
+
 .members-group {
   margin-bottom: 5rem;
   position: relative;

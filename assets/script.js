@@ -179,7 +179,7 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-document.querySelectorAll('.member-card').forEach(card => {
+document.querySelectorAll('.member-card, .mural-node').forEach(card => {
   card.addEventListener('click', () => {
     openMember(card.getAttribute('data-member'));
   });
@@ -192,6 +192,163 @@ if (modal) modal.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeModal();
 });
+
+/* ------------------------------------------------------------------
+   TEAM MURAL — Repetitive zoom fly-through (members.html only)
+   Each member (photo + name + role + bio) flies toward the camera
+   along a looping path, connected by a glowing line. Pauses when
+   off-screen; respects prefers-reduced-motion.
+   ------------------------------------------------------------------ */
+(function() {
+  const mural = document.getElementById('teamMural');
+  if (!mural) return;
+  const nodes = [...mural.querySelectorAll('.mural-node')];
+  const lineCanvas = document.getElementById('muralLine');
+  const toggleBtn = document.getElementById('muralToggle');
+  if (!nodes.length || !lineCanvas) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    mural.classList.add('no-motion');
+    if (toggleBtn) toggleBtn.hidden = true;
+    return;
+  }
+
+  const ctx = lineCanvas.getContext('2d');
+  const LOOP = 4200;        // world units per full loop
+  const SPEED = 360;        // world units per second
+  const FOCAL = 950;        // z at which a node renders at scale 1
+  const items = nodes.map((el, i) => ({
+    el,
+    x: parseFloat(el.dataset.x) || 0,
+    y: parseFloat(el.dataset.y) || 0,
+    z0: i * (LOOP / nodes.length),
+    sx: 0, sy: 0, z: LOOP, op: 0
+  }));
+
+  let W = 0, H = 0, cam = 0, last = performance.now();
+  let running = true, onScreen = true, raf = null;
+  let swayX = 0, swayY = 0, swayTX = 0, swayTY = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = mural.clientWidth; H = mural.clientHeight;
+    lineCanvas.width = Math.round(W * dpr);
+    lineCanvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
+  function frame(now) {
+    raf = null;
+    if (!running || !onScreen) return;
+    const dt = Math.min(now - last, 50) / 1000;
+    last = now;
+    cam += SPEED * dt;
+
+    // Damped pointer sway (frame-rate independent), like Paradiso's damped follow
+    const k = 1 - Math.exp(-3 * dt);
+    swayX += (swayTX - swayX) * k;
+    swayY += (swayTY - swayY) * k;
+
+    const cx = W / 2 + swayX * 34;
+    const cy = H * 0.54 + swayY * 22;
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (const it of items) {
+      it.z = (((it.z0 - cam) % LOOP) + LOOP) % LOOP;
+      const scale = Math.min(FOCAL / Math.max(it.z, 1), 3.2);
+      it.sx = cx + it.x * scale;
+      it.sy = cy + it.y * scale;
+      const fadeFar = clamp01((LOOP - it.z) / (LOOP * 0.16));
+      const fadeNear = clamp01((it.z - 60) / 500);
+      it.op = Math.min(fadeFar, fadeNear);
+      it.el.style.transform = `translate3d(${it.sx}px, ${it.sy}px, 0) translate(-50%, -50%) scale(${scale})`;
+      it.el.style.opacity = it.op.toFixed(3);
+      it.el.style.zIndex = String(10 + Math.round(((LOOP - it.z) / LOOP) * 80));
+      it.el.style.pointerEvents = (it.op > 0.65 && it.z > 500) ? 'auto' : 'none';
+      if (it.z < 650) {
+        it.el.style.filter = `blur(${((650 - it.z) / 650 * 5).toFixed(1)}px)`;
+      } else if (it.el.style.filter) {
+        it.el.style.filter = '';
+      }
+    }
+
+    // Glowing line through the members, far -> near (the Paradiso "string")
+    const ordered = [...items].sort((a, b) => b.z - a.z);
+    if (ordered.length > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ordered.forEach((it, idx) => {
+        if (idx === 0) ctx.moveTo(it.sx, it.sy); else ctx.lineTo(it.sx, it.sy);
+      });
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(220, 38, 38, 0.9)';
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ordered.forEach(it => {
+        ctx.beginPath();
+        ctx.arc(it.sx, it.sy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (raf || !running || !onScreen) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  new IntersectionObserver(entries => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) start(); else stop();
+  }, { threshold: 0.05 }).observe(mural);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop(); else { last = performance.now(); start(); }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      running = !running;
+      toggleBtn.textContent = running ? 'Pause motion' : 'Play motion';
+      toggleBtn.setAttribute('aria-pressed', String(!running));
+      if (running) start(); else stop();
+    });
+  }
+
+  mural.addEventListener('pointermove', e => {
+    const r = mural.getBoundingClientRect();
+    swayTX = ((e.clientX - r.left) / r.width) * 2 - 1;
+    swayTY = ((e.clientY - r.top) / r.height) * 2 - 1;
+  });
+  mural.addEventListener('pointerleave', () => { swayTX = 0; swayTY = 0; });
+
+  nodes.forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (typeof openMember === 'function') openMember(el.getAttribute('data-member'));
+      }
+    });
+  });
+
+  start();
+})();
 
 /* ------------------------------------------------------------------
    CONTACT FORM

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=8">
+<link rel="stylesheet" href="./assets/style.css?v=9">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -42,6 +42,59 @@
     <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
   </div>
 </nav>
+
+<!-- Team mural: looping zoom fly-through (photo + name + role + bio per member) -->
+<section class="team-mural" id="teamMural" aria-label="Team Phoenix members flying toward the camera, in a loop">
+  <div class="mural-ghost" aria-hidden="true">PHOENIX</div>
+  <canvas class="mural-line" id="muralLine" aria-hidden="true"></canvas>
+
+  <div class="mural-head">
+    <div class="kicker">Meet the Team — in motion</div>
+    <h1>The Faces<br>Behind the Flame</h1>
+    <p>Four friends, one spark — flying past you, again and again.</p>
+  </div>
+
+  <article class="mural-node" data-member="ena" data-x="-300" data-y="-30" tabindex="0" aria-label="Oussema Korkad, Team Leader — activate to open profile">
+    <div class="mural-photo"><img src="./assets/ena.jpeg" alt="Photo of Oussema Korkad"></div>
+    <div class="mural-caption">
+      <span class="mural-role">Team Leader</span>
+      <h3>Oussema Korkad</h3>
+      <p>Leads the flame — guides Team Phoenix with vision, precision, and unshakable direction.</p>
+    </div>
+  </article>
+
+  <article class="mural-node" data-member="fatma" data-x="320" data-y="30" tabindex="0" aria-label="Fatma Zahra Hadouaj, Designer and Artistic — activate to open profile">
+    <div class="mural-photo"><img src="./assets/fatma.jpeg" alt="Photo of Fatma Zahra Hadouaj"></div>
+    <div class="mural-caption">
+      <span class="mural-role">Designer &amp; Artistic</span>
+      <h3>Fatma Zahra Hadouaj</h3>
+      <p>Gives shape to the fire — artistic direction, design, and the visual soul of every project.</p>
+    </div>
+  </article>
+
+  <article class="mural-node" data-member="aziz" data-x="-240" data-y="90" tabindex="0" aria-label="Ahmed Aziz Aouani, Logistic and Materiel — activate to open profile">
+    <div class="mural-photo"><img src="./assets/aziz.jpeg" alt="Photo of Ahmed Aziz Aouani"></div>
+    <div class="mural-caption">
+      <span class="mural-role">Logistic &amp; Materiel</span>
+      <h3>Ahmed Aziz Aouani</h3>
+      <p>Keeps the engine running — handles logistics, equipment, and every material detail behind the scenes.</p>
+    </div>
+  </article>
+
+  <article class="mural-node" data-member="yasmine" data-x="280" data-y="-110" tabindex="0" aria-label="Yasmine Ben Ahmed, Star Animator — activate to open profile">
+    <div class="mural-photo"><img src="./assets/yasmine.jpeg" alt="Photo of Yasmine Ben Ahmed"></div>
+    <div class="mural-caption">
+      <span class="mural-role">Star Animator</span>
+      <h3>Yasmine Ben Ahmed</h3>
+      <p>The spark that moves the group — energy, motion, and the life that animates Team Phoenix.</p>
+    </div>
+  </article>
+
+  <div class="mural-hud">
+    <span class="mural-hud-hint">Looping zoom — click a member to open the profile</span>
+    <button type="button" class="mural-toggle" id="muralToggle" aria-pressed="false">Pause motion</button>
+  </div>
+</section>
 
 <section class="section page">
   <div class="container">
@@ -196,6 +249,6 @@
   </div>
 </footer>
 
-<script src="./assets/script.js?v=8"></script>
+<script src="./assets/script.js?v=9"></script>
 </body>
 </html>
