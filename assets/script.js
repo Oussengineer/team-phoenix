@@ -398,26 +398,34 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ------------------------------------------------------------------
-   VIDEO ENTRANCE OVERLAY — Plays once per session
+   VIDEO ENTRANCE OVERLAY — Home page only, plays only once
    ------------------------------------------------------------------ */
 (function() {
+  const page = window.location.pathname.split('/').pop() || 'index.html';
+  if (page !== 'index.html') return; // entrance video: home page only
   const overlay = document.getElementById('entranceOverlay');
   const skipBtn = document.getElementById('entranceSkip');
   const entranceVideo = document.getElementById('entranceVideo');
   if (!overlay || !entranceVideo) return;
 
-  // Only show entrance once per browser session (prevents lag/replay on every page)
+  // Play ONLY ONCE (checked in sessionStorage AND localStorage so it
+  // never replays on reload/navigation, even if one storage is unavailable)
+  const ENTRANCE_KEY = 'phoenixEntranceShown';
+  let alreadyShown = false;
   try {
-    if (sessionStorage.getItem('phoenixEntranceShown') === '1') {
-      overlay.style.display = 'none';
-      overlay.classList.add('fade-out');
-      entranceVideo.removeAttribute('src');
-      entranceVideo.load();
-      return;
-    }
+    alreadyShown = sessionStorage.getItem(ENTRANCE_KEY) === '1' || localStorage.getItem(ENTRANCE_KEY) === '1';
   } catch (e) { /* ignore storage errors */ }
 
-  try { sessionStorage.setItem('phoenixEntranceShown', '1'); } catch (e) { /* ignore */ }
+  if (alreadyShown) {
+    overlay.style.display = 'none';
+    overlay.classList.add('fade-out');
+    entranceVideo.removeAttribute('src');
+    entranceVideo.load();
+    return;
+  }
+
+  try { sessionStorage.setItem(ENTRANCE_KEY, '1'); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(ENTRANCE_KEY, '1'); } catch (e) { /* ignore */ }
 
   document.body.style.overflow = 'hidden';
 
