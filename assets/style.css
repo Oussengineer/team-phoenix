@@ -915,12 +915,15 @@ nav.scrolled {
 /* --- Team mural: repetitive zoom fly-through (Paradiso-style) --- */
 /* Tall track pins the mural (sticky) while the user scrolls through it:
    scroll down speeds the zoom up, scroll up rewinds it (see script.js). */
-.mural-track { height: 340vh; }
+.mural-track { height: 340vh; height: 340svh; }
 .team-mural {
   position: sticky;
   top: 0;
+  /* Full dynamic viewport height: on phones the mural must fill the WHOLE
+     screen while pinned (no gap showing the page end underneath). */
+  height: 100vh;
   height: 100svh;
-  min-height: 560px;
+  height: 100dvh;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background:
@@ -1039,7 +1042,7 @@ nav.scrolled {
 .team-mural.no-motion .mural-hud { position: relative; padding: 0; justify-content: center; }
 
 @media (max-width: 640px) {
-  .team-mural { height: 88svh; min-height: 520px; }
+  .team-mural { height: 100vh; height: 100svh; height: 100dvh; }
   .mural-node { width: clamp(185px, 52vw, 230px); }
   .mural-caption p { font-size: 0.78rem; }
   .mural-hud-hint { display: none; }
